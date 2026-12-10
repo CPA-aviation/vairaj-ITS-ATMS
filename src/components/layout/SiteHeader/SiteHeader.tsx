@@ -9,6 +9,7 @@ import { prefersReducedMotion } from '@/lib/motion/capabilities';
 import { useMagnetic } from '@/hooks/useMagnetic';
 import { Wordmark } from './Wordmark';
 import { MobileMenu } from './MobileMenu';
+import { prefetchRoute } from '@/app/prefetch';
 import styles from './SiteHeader.module.css';
 
 /**
@@ -129,8 +130,14 @@ export function SiteHeader() {
                   to={item.to}
                   end={item.to === '/'}
                   className={styles.link}
-                  onMouseEnter={(e) => moveIndicatorTo(e.currentTarget.querySelector('[data-label]'))}
-                  onFocus={(e) => moveIndicatorTo(e.currentTarget.querySelector('[data-label]'))}
+                  onMouseEnter={(e) => {
+                    prefetchRoute(item.to);
+                    moveIndicatorTo(e.currentTarget.querySelector('[data-label]'));
+                  }}
+                  onFocus={(e) => {
+                    prefetchRoute(item.to);
+                    moveIndicatorTo(e.currentTarget.querySelector('[data-label]'));
+                  }}
                   onBlur={() => moveIndicatorTo(activeLink())}
                 >
                   <span className={styles.roll} data-label>
@@ -145,7 +152,12 @@ export function SiteHeader() {
         </nav>
 
         <div className={styles.end}>
-          <div className={styles.cta} data-nav-reveal>
+          <div
+            className={styles.cta}
+            data-nav-reveal
+            onPointerEnter={() => prefetchRoute(contactNav.to)}
+            onFocus={() => prefetchRoute(contactNav.to)}
+          >
             <Button to={contactNav.to} variant="secondary" size="small" magnetic>
               {contactNav.label}
             </Button>

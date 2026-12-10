@@ -222,7 +222,7 @@ export function ParticlePlanet() {
     function size() {
       W = Math.max(1, wrap!.clientWidth);
       const H = Math.max(1, wrap!.clientHeight);
-      const sc = Math.min(window.devicePixelRatio || 1, 1.5);
+      const sc = Math.min(window.devicePixelRatio || 1, 1.25);
       bw = Math.max(2, Math.floor(W * sc));
       bh = Math.max(2, Math.floor(H * sc));
       cv!.width = bw;
@@ -638,7 +638,7 @@ export function ParticlePlanet() {
 
     function frame(now: number) {
       raf = 0;
-      if (!inView) return;
+      if (!inView || document.hidden) return;
       let dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
       dt *= reduce ? 0.35 : 0.7;
@@ -668,10 +668,27 @@ export function ParticlePlanet() {
       tvx *= Math.pow(0.2, dt);
       tvy *= Math.pow(0.2, dt);
       const RR = 0.32;
+      const rrSq = RR * RR;
+      const touching = tOn > 0.01;
       const kS = 1 - Math.pow(0.45, dt);
       const damp = Math.pow(0.18, dt);
       u32.fill(0);
       const m = M;
+      const m0 = m[0];
+      const m1 = m[1];
+      const m2 = m[2];
+      const m3 = m[3];
+      const m4 = m[4];
+      const m5 = m[5];
+      const m6 = m[6];
+      const m7 = m[7];
+      const m8 = m[8];
+      const L0 = L[0];
+      const L1 = L[1];
+      const L2 = L[2];
+      const dt32 = dt * 3.2;
+      const dt65 = dt * 6.5;
+
       for (let i = 0; i < N; i++) {
         const kind = i < NS ? 0 : i < NS + NB ? 1 : 2;
         const lon = LON[i] + SPD[i] * t;
@@ -680,9 +697,9 @@ export function ParticlePlanet() {
         const lx = Math.cos(lon) * lr;
         const ly = LY[i];
         const lz = Math.sin(lon) * lr;
-        const nx = m[0] * lx + m[1] * ly + m[2] * lz;
-        const ny = m[3] * lx + m[4] * ly + m[5] * lz;
-        const nz = m[6] * lx + m[7] * ly + m[8] * lz;
+        const nx = m0 * lx + m1 * ly + m2 * lz;
+        const ny = m3 * lx + m4 * ly + m5 * lz;
+        const nz = m6 * lx + m7 * ly + m8 * lz;
         const sc = D / (D - nz * rad);
         let px = nx * rad * sc;
         let py = ny * rad * sc;
@@ -691,28 +708,29 @@ export function ParticlePlanet() {
         let oy = OY[i];
         let wx = VX[i];
         let wy = VY[i];
-        if (tOn > 0.01 && nz > -0.1) {
+        if (touching && nz > -0.1) {
           const dx = px + ox - tpx;
           const dy = py + oy - tpy;
           const dd = dx * dx + dy * dy;
-          if (dd < RR * RR) {
+          if (dd < rrSq) {
             const dl = Math.sqrt(dd) + 1e-4;
             const f = 1 - dl / RR;
             const f2 = f * f * tOn;
             const j = JT[i];
-            wx += ((dx / dl) * (1.6 + j * 0.8) - (dy / dl) * j * 1.2) * f2 * dt * 6.5 + tvx * f2 * 6 * (1 + j * 0.5);
-            wy += ((dy / dl) * (1.6 + j * 0.8) + (dx / dl) * j * 1.2) * f2 * dt * 6.5 + tvy * f2 * 6 * (1 + j * 0.5);
+            wx += ((dx / dl) * (1.6 + j * 0.8) - (dy / dl) * j * 1.2) * f2 * dt65 + tvx * f2 * 6 * (1 + j * 0.5);
+            wy += ((dy / dl) * (1.6 + j * 0.8) + (dx / dl) * j * 1.2) * f2 * dt65 + tvy * f2 * 6 * (1 + j * 0.5);
           }
         }
         if (wx || wy || ox || oy) {
           wx = (wx - ox * kS * 2.2) * damp;
           wy = (wy - oy * kS * 2.2) * damp;
-          ox += wx * dt * 3.2;
-          oy += wy * dt * 3.2;
-          const om = Math.hypot(ox, oy);
-          if (om > 0.45) {
-            ox *= 0.45 / om;
-            oy *= 0.45 / om;
+          ox += wx * dt32;
+          oy += wy * dt32;
+          const om2 = ox * ox + oy * oy;
+          if (om2 > 0.2025) {
+            const invOm = 0.45 / Math.sqrt(om2);
+            ox *= invOm;
+            oy *= invOm;
           }
           if (Math.abs(ox) + Math.abs(oy) + Math.abs(wx) + Math.abs(wy) < 1e-4) {
             ox = oy = wx = wy = 0;
@@ -730,12 +748,14 @@ export function ParticlePlanet() {
         let big = false;
         if (kind === 0) {
           br = nz > 0 ? 0.3 + 0.28 * nz : 0.05 + 0.05 * (1 + nz);
-          const rr = Math.hypot(px, py);
-          if (nz > -0.05 && rr > 0.88) br += (rr - 0.88) * 3.4;
+          if (nz > -0.05) {
+            const rr2 = px * px + py * py;
+            if (rr2 > 0.7744) br += (Math.sqrt(rr2) - 0.88) * 3.4;
+          }
         } else if (kind === 1) {
           if (nz < -0.05) br = 0.07;
           else {
-            const lam = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+            const lam = Math.max(0, nx * L0 + ny * L1 + nz * L2);
             br = (0.24 + 1.0 * lam) * (0.5 + 0.5 * SZ[i]) * Math.min(1, (nz + 0.05) * 4);
             big = SZ[i] > 0.6;
           }
@@ -744,14 +764,16 @@ export function ParticlePlanet() {
           br = (0.2 + 0.5 * SZ[i]) * Math.max(0.25, side) * (1.5 - rad) * 1.6 * (nz > 0 ? 1 : 0.75);
           big = SZ[i] > 0.75;
         }
+        let hot = 0;
         if (ox || oy) {
-          const e = Math.min(1, Math.hypot(ox, oy) * 7);
+          const disp = Math.sqrt(ox * ox + oy * oy);
+          const e = Math.min(1, disp * 7);
           br *= 1 + e * 0.9;
           if (br < 0.5 * e) br = 0.5 * e;
           big = big || e > 0.4;
+          hot = Math.min(1, disp * 5);
         }
         const alpha = Math.min(255, br * 220);
-        const hot = ox || oy ? Math.min(1, Math.hypot(ox, oy) * 5) : 0;
         const pr = col[0] + (C0[0] - col[0]) * hot;
         const pg = col[1] + (C0[1] - col[1]) * hot;
         const pb = col[2] + (C0[2] - col[2]) * hot;
@@ -770,23 +792,29 @@ export function ParticlePlanet() {
       raf = requestAnimationFrame(frame);
     }
 
+    const syncRaf = () => {
+      if (inView && !document.hidden && !raf) {
+        prev = performance.now();
+        raf = requestAnimationFrame(frame);
+      } else if ((!inView || document.hidden) && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
     const io = new IntersectionObserver(
       ([entry]) => {
         inView = entry.isIntersecting;
-        if (inView && !raf) {
-          prev = performance.now();
-          raf = requestAnimationFrame(frame);
-        } else if (!inView && raf) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-        }
+        syncRaf();
       },
       { rootMargin: '15% 0px' },
     );
     io.observe(wrap);
+    document.addEventListener('visibilitychange', syncRaf);
 
     return () => {
       io.disconnect();
+      document.removeEventListener('visibilitychange', syncRaf);
       ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
       motionQuery.removeEventListener('change', onMotion);

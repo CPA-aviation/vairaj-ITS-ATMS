@@ -15,7 +15,7 @@ export const introTiming = {
 let fontsReady: Promise<void> | null = null;
 
 /** Resolves when web fonts are ready, or after `timeout` ms — whichever is first. */
-export function whenFontsReady(timeout = 900): Promise<void> {
+export function whenFontsReady(timeout = 650): Promise<void> {
   if (!fontsReady) {
     const ready = document.fonts?.ready.then(() => undefined) ?? Promise.resolve();
     fontsReady = Promise.race([ready, new Promise<void>((r) => setTimeout(r, timeout))]);

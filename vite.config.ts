@@ -103,8 +103,14 @@ function siteMeta(env: Record<string, string>): Plugin {
 
       for (const page of seoPages) {
         const html = render(base, { title: page.title, description: page.description, path: page.path, indexable });
-        if (page.path === '/') entry.source = html;
-        else this.emitFile({ type: 'asset', fileName: `${page.path.slice(1)}.html`, source: html });
+        if (page.path === '/') {
+          entry.source = html.replace(
+            '</title>',
+            '</title>\n    <link rel="preload" as="image" href="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/130837c4-0244-4f37-9c61-8d801d93fd29.jpg" fetchpriority="high" />',
+          );
+        } else {
+          this.emitFile({ type: 'asset', fileName: `${page.path.slice(1)}.html`, source: html });
+        }
       }
       this.emitFile({
         type: 'asset',

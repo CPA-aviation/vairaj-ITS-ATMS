@@ -26,6 +26,7 @@ export default function PipCompanion() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = useState(false);
   const visibleRef = useRef(false);
+  const syncLoopRef = useRef<(() => void) | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -37,6 +38,7 @@ export default function PipCompanion() {
       if (show !== visibleRef.current) {
         visibleRef.current = show;
         setVisible(show);
+        syncLoopRef.current?.();
       }
     };
     updateVisibility();
@@ -61,7 +63,7 @@ export default function PipCompanion() {
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -80,7 +82,7 @@ export default function PipCompanion() {
     const key = new THREE.DirectionalLight(0xfff3e6, 2.2);
     key.position.set(1.5, 7, 3);
     key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.mapSize.set(512, 512);
     Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 20 });
     key.shadow.radius = 6;
     key.shadow.bias = -0.0005;
@@ -176,9 +178,9 @@ export default function PipCompanion() {
     const IA = Math.acos(0.86);
 
     const irisTex = (() => {
-      const [c, x] = createCanvas(512, 512);
-      const C = 256;
-      const R = 250;
+      const [c, x] = createCanvas(320, 320);
+      const C = 160;
+      const R = 156;
       const rr = Math.random;
       let g = x.createRadialGradient(C, C, 0, C, C, R);
       g.addColorStop(0, '#1d0f06');
@@ -192,7 +194,7 @@ export default function PipCompanion() {
       x.arc(C, C, R, 0, 7);
       x.fill();
       x.lineCap = 'round';
-      for (let i = 0; i < 2600; i++) {
+      for (let i = 0; i < 1200; i++) {
         const a = rr() * 6.283;
         const r0 = R * (0.22 + rr() * 0.15);
         const r1 = R * (0.55 + rr() * 0.42);
@@ -200,7 +202,7 @@ export default function PipCompanion() {
         const t = rr();
         const col = t < 0.3 ? '210,150,70' : t < 0.55 ? '160,105,45' : t < 0.75 ? '120,130,60' : '70,40,18';
         x.strokeStyle = `rgba(${col},${0.08 + rr() * 0.22})`;
-        x.lineWidth = 0.6 + rr() * 1.4;
+        x.lineWidth = 0.6 + rr() * 1.2;
         x.beginPath();
         x.moveTo(C + Math.cos(a) * r0, C + Math.sin(a) * r0);
         x.quadraticCurveTo(
@@ -212,21 +214,21 @@ export default function PipCompanion() {
         x.stroke();
       }
       x.strokeStyle = 'rgba(225,170,90,.35)';
-      x.lineWidth = 5;
+      x.lineWidth = 3.5;
       x.beginPath();
-      for (let i = 0; i <= 200; i++) {
-        const a = (i / 200) * 6.283;
+      for (let i = 0; i <= 140; i++) {
+        const a = (i / 140) * 6.283;
         const r = R * (0.43 + 0.035 * Math.sin(a * 11) + 0.02 * Math.sin(a * 29));
         if (i) x.lineTo(C + Math.cos(a) * r, C + Math.sin(a) * r);
         else x.moveTo(C + Math.cos(a) * r, C + Math.sin(a) * r);
       }
       x.stroke();
-      for (let i = 0; i < 70; i++) {
+      for (let i = 0; i < 45; i++) {
         const a = rr() * 6.283;
         const r = R * (0.35 + rr() * 0.5);
         x.fillStyle = `rgba(25,12,4,${0.25 + rr() * 0.35})`;
         x.beginPath();
-        x.ellipse(C + Math.cos(a) * r, C + Math.sin(a) * r, 2 + rr() * 7, 1 + rr() * 3, a, 0, 7);
+        x.ellipse(C + Math.cos(a) * r, C + Math.sin(a) * r, 1.5 + rr() * 4.5, 1 + rr() * 2, a, 0, 7);
         x.fill();
       }
       g = x.createRadialGradient(C, C, R * 0.8, C, C, R);
@@ -238,13 +240,13 @@ export default function PipCompanion() {
       x.fill();
       const t = new THREE.CanvasTexture(c);
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 8;
+      t.anisotropy = 4;
       return t;
     })();
 
     const scleraTex = (() => {
-      const W = 1024;
-      const H = 512;
+      const W = 512;
+      const H = 256;
       const [c, x] = createCanvas(W, H);
       const rr = Math.random;
       const fu = W * 0.25;
@@ -265,17 +267,17 @@ export default function PipCompanion() {
         x.moveTo(px, py);
         for (let i = 0; i < len; i++) {
           ang += (rr() - 0.5) * 0.5;
-          px += Math.cos(ang) * 4;
-          py += Math.sin(ang) * 4;
+          px += Math.cos(ang) * 2.5;
+          py += Math.sin(ang) * 2.5;
           x.lineTo(px, py);
-          if (depth < 3 && rr() < 0.06) vein(px, py, ang + (rr() - 0.5) * 1.6, len * 0.5, w * 0.65, a * 0.8, depth + 1);
+          if (depth < 2 && rr() < 0.06) vein(px, py, ang + (rr() - 0.5) * 1.6, len * 0.5, w * 0.65, a * 0.8, depth + 1);
         }
         x.stroke();
       }
-      for (let i = 0; i < 46; i++) {
+      for (let i = 0; i < 24; i++) {
         const a = rr() * 6.283;
         const r = W * (0.2 + rr() * 0.06);
-        vein(fu + Math.cos(a) * r, fv + Math.sin(a) * r * 0.98, a + Math.PI + (rr() - 0.5) * 0.6, 26 + rr() * 22, 0.6 + rr() * 1.3, 0.18 + rr() * 0.3, 0);
+        vein(fu + Math.cos(a) * r, fv + Math.sin(a) * r * 0.98, a + Math.PI + (rr() - 0.5) * 0.6, 18 + rr() * 16, 0.5 + rr() * 0.9, 0.18 + rr() * 0.3, 0);
       }
       const hr = (IA / (2 * Math.PI)) * W;
       const sh = x.createRadialGradient(fu, fv, hr, fu, fv, hr * 1.35);
@@ -722,12 +724,14 @@ export default function PipCompanion() {
     motionQuery.addEventListener('change', onMotionChange);
 
     let t = 0;
-    renderer.setAnimationLoop(() => {
-      const dt = Math.min(0.05, clock.getDelta()) * (reduce ? 0.5 : 1);
-      if (!visibleRef.current) {
+    let loopRunning = false;
+    const renderFrame = () => {
+      if (!visibleRef.current || document.hidden) {
         idle = 0;
+        syncLoop();
         return;
       }
+      const dt = Math.min(0.05, clock.getDelta()) * (reduce ? 0.5 : 1);
       t += dt;
       idle += dt;
       moodT += dt;
@@ -975,9 +979,27 @@ export default function PipCompanion() {
         }
       }
       renderer.render(scene, cam);
-    });
+    };
+
+    const syncLoop = () => {
+      const shouldRun = visibleRef.current && !document.hidden;
+      if (shouldRun && !loopRunning) {
+        loopRunning = true;
+        clock.getDelta();
+        renderer.setAnimationLoop(renderFrame);
+      } else if (!shouldRun && loopRunning) {
+        loopRunning = false;
+        renderer.setAnimationLoop(null);
+      }
+    };
+    syncLoopRef.current = syncLoop;
+    const onVisChange = () => syncLoop();
+    document.addEventListener('visibilitychange', onVisChange);
+    syncLoop();
 
     return () => {
+      syncLoopRef.current = null;
+      document.removeEventListener('visibilitychange', onVisChange);
       renderer.setAnimationLoop(null);
       ro.disconnect();
       motionQuery.removeEventListener('change', onMotionChange);

@@ -268,36 +268,51 @@ function Security({ c }: CatProps) {
 
     v.muted = true;
     const q = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let visible = true;
+    let visible = false;
+    let warmed = false;
 
     const sync = () => {
       if (q.matches) {
         v.pause();
         v.currentTime = 0;
       } else if (visible && !document.hidden) {
+        if (!warmed) {
+          warmed = true;
+          v.preload = 'auto';
+        }
         v.play().catch(() => {});
       } else {
         v.pause();
       }
     };
 
+    const warmIo = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !warmed && !q.matches) {
+          warmed = true;
+          v.preload = 'auto';
+          warmIo.disconnect();
+        }
+      },
+      { rootMargin: '800px 0px' },
+    );
+    warmIo.observe(el);
+
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
         sync();
       },
-      { rootMargin: '10% 0px' },
+      { rootMargin: '15% 0px' },
     );
     io.observe(el);
-    const onVisibility = () => {
-      if (!document.hidden) sync();
-    };
+    const onVisibility = () => sync();
     q.addEventListener('change', sync);
     document.addEventListener('visibilitychange', onVisibility);
     v.addEventListener('canplay', sync);
-    sync();
 
     return () => {
+      warmIo.disconnect();
       io.disconnect();
       q.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -321,11 +336,10 @@ function Security({ c }: CatProps) {
             <video
               ref={videoRef}
               className={s.secVideo}
-              autoPlay
               muted
               loop
               playsInline
-              preload="auto"
+              preload="none"
               disablePictureInPicture
               aria-hidden="true"
               poster={SECURITY_POSTER_URL}

@@ -40,7 +40,47 @@ export default function HomePage() {
   const [showPip, setShowPip] = useState(false);
 
   useEffect(() => {
-    if (detectQualityTier() !== 'none') setShowPip(true);
+    if (detectQualityTier() === 'none') return;
+    let mounted = false;
+    const mount = () => {
+      if (mounted) return;
+      mounted = true;
+      setShowPip(true);
+    };
+
+    // Defer Three.js + WebGL warm-up until either scrolling near [data-sheet] or quiet idle after Hero entrance
+    const sheet = document.querySelector('[data-sheet]');
+    const io = sheet
+      ? new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              mount();
+              io?.disconnect();
+            }
+          },
+          { rootMargin: '700px 0px' },
+        )
+      : null;
+    if (io && sheet) io.observe(sheet);
+
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+    const scheduleIdle = () => {
+      if (idleWin.requestIdleCallback) idleId = idleWin.requestIdleCallback(mount, { timeout: 2400 });
+      else timerId = window.setTimeout(mount, 2200);
+    };
+    const delayId = window.setTimeout(scheduleIdle, 1800);
+
+    return () => {
+      io?.disconnect();
+      window.clearTimeout(delayId);
+      if (idleId !== undefined) idleWin.cancelIdleCallback?.(idleId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
   }, []);
 
   return (

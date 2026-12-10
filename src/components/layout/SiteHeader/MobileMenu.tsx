@@ -5,6 +5,7 @@ import { allNav } from '@/config/navigation';
 import { gsap } from '@/lib/motion/gsap';
 import { prefersReducedMotion } from '@/lib/motion/capabilities';
 import { useLenis } from '@/app/providers/SmoothScrollProvider';
+import { prefetchRoute } from '@/app/prefetch';
 import styles from './MobileMenu.module.css';
 
 type MobileMenuProps = {
@@ -149,6 +150,8 @@ export function MobileMenu({ open, onClose, toggleRef }: MobileMenuProps) {
                 to={item.to}
                 end={item.to === '/'}
                 className={styles.link}
+                onPointerEnter={() => prefetchRoute(item.to)}
+                onFocus={() => prefetchRoute(item.to)}
                 onClick={onClose}
                 data-menu-focus={i === 0 ? '' : undefined}
               >

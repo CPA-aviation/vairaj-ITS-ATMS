@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import HomePage from '@/pages/home/HomePage';
+import { routeLoaders } from './prefetch';
 
 // Internal design-system specimen (Phase 01 review surface — not a public page).
 const SystemPage = lazy(() => import('@/pages/system/SystemPage'));
@@ -10,8 +11,8 @@ const NotFoundPage = lazy(() => import('@/pages/not-found/NotFoundPage'));
 /** Inner pages load as their own chunks. React Router waits for the chunk
  *  before committing the navigation, so the current page stays on screen
  *  (no blank flash) and the transition curtain plays over the new one. */
-const page = (load: () => Promise<{ default: React.ComponentType }>) => () =>
-  load().then((m) => ({ Component: m.default }));
+const page = (path: string) => () =>
+  routeLoaders[path]().then((m) => ({ Component: m.default }));
 
 function RouteErrorFallback() {
   return (
@@ -60,12 +61,12 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <div style={{ minHeight: '100svh', background: '#17181B' }} />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'about', lazy: page(() => import('@/pages/about/AboutPage')) },
-      { path: 'capabilities', lazy: page(() => import('@/pages/capabilities/CapabilitiesPage')) },
-      { path: 'solutions', lazy: page(() => import('@/pages/solutions/SolutionsPage')) },
-      { path: 'industries', lazy: page(() => import('@/pages/industries/IndustriesPage')) },
-      { path: 'innovation', lazy: page(() => import('@/pages/innovation/InnovationPage')) },
-      { path: 'contact', lazy: page(() => import('@/pages/contact/ContactPage')) },
+      { path: 'about', lazy: page('/about') },
+      { path: 'capabilities', lazy: page('/capabilities') },
+      { path: 'solutions', lazy: page('/solutions') },
+      { path: 'industries', lazy: page('/industries') },
+      { path: 'innovation', lazy: page('/innovation') },
+      { path: 'contact', lazy: page('/contact') },
       {
         path: 'system',
         element: (
