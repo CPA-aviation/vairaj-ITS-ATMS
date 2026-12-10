@@ -7,6 +7,21 @@
 import { gsap } from './gsap';
 import { duration, ease, motionLimits } from '@/design-system/tokens';
 
+/** ScrollTrigger config that replays entrance animations every time the
+ *  element enters or re-enters the viewport (instead of playing once). */
+export function replayTrigger(
+  trigger: gsap.DOMTarget | undefined,
+  start = 'top 82%',
+  end = 'bottom 35%',
+) {
+  return {
+    trigger,
+    start,
+    end,
+    toggleActions: 'restart none restart reset',
+  };
+}
+
 /** clip-path start shapes: the frame opens from this edge. */
 export const clipShapes = {
   bottom: 'inset(100% 0% 0% 0%)',
@@ -29,7 +44,7 @@ export function clipReveal(
   inner: Element | null,
   { from = 'bottom', trigger = frame, start = 'top 82%', delay = 0 }: TriggerOpts & { from?: ClipFrom; delay?: number } = {},
 ) {
-  const tl = gsap.timeline({ delay, scrollTrigger: { trigger, start, once: true } });
+  const tl = gsap.timeline({ delay, scrollTrigger: replayTrigger(trigger, start) });
   tl.fromTo(
     frame,
     { clipPath: clipShapes[from] },
@@ -79,14 +94,14 @@ export function maskRise(
       duration: dur,
       ease: ease.outExpo,
       stagger,
-      scrollTrigger: trigger ? { trigger, start, once: true } : undefined,
+      scrollTrigger: trigger ? replayTrigger(trigger, start) : undefined,
     },
   );
 }
 
 /**
  * Draws SVG strokes. Paths must use pathLength="1" so dash values are
- * normalised. Scrubbed when `scrub` is set, otherwise plays once.
+ * normalised. Scrubbed when `scrub` is set, otherwise replays on re-entry.
  */
 export function drawStrokes(
   paths: gsap.TweenTarget,
@@ -100,7 +115,9 @@ export function drawStrokes(
       ease: scrub ? 'none' : ease.inOutQuart,
       duration: scrub ? 1 : duration.cinematic,
       stagger,
-      scrollTrigger: { trigger, start, end, scrub: scrub ?? false, once: !scrub },
+      scrollTrigger: scrub
+        ? { trigger, start, end, scrub }
+        : replayTrigger(trigger, start),
     },
   );
 }

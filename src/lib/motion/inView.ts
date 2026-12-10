@@ -1,21 +1,27 @@
 import { useEffect } from 'react';
 import { prefersReducedMotion } from './capabilities';
 
-/** Runs `onEnter` once when the element first becomes visible (works inside
- *  pinned horizontal tracks, where ScrollTrigger positions differ). */
+/** Runs `onEnter` every time the element enters `threshold` visibility after
+ *  leaving the viewport (works inside pinned horizontal tracks too). */
 export function useInViewOnce<T extends Element>(ref: React.RefObject<T | null>, onEnter: (el: T) => void | (() => void), threshold = 0.35) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     let cleanup: void | (() => void);
+    let wasVisible = false;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          cleanup = onEnter(el);
-          io.disconnect();
+        if (entry.isIntersecting && entry.intersectionRatio >= threshold) {
+          if (!wasVisible) {
+            wasVisible = true;
+            if (typeof cleanup === 'function') cleanup();
+            cleanup = onEnter(el);
+          }
+        } else if (!entry.isIntersecting) {
+          wasVisible = false;
         }
       },
-      { threshold },
+      { threshold: [0, threshold] },
     );
     io.observe(el);
     return () => {

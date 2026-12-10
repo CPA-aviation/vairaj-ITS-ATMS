@@ -40,7 +40,12 @@ export function usePageReveals(root: RefObject<HTMLElement | null>) {
 
         const opts = (node: HTMLElement) => ({
           delay: Number(node.dataset.delay ?? 0),
-          scrollTrigger: { trigger: node, start: node.dataset.start ?? 'top 90%', once: true },
+          scrollTrigger: {
+            trigger: node,
+            start: node.dataset.start ?? 'top 90%',
+            end: 'bottom 35%',
+            toggleActions: 'restart none restart reset',
+          },
         });
 
         el.querySelectorAll<HTMLElement>('[data-reveal="lines"], [data-reveal="words"]').forEach((node) => {

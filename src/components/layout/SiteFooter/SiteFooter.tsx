@@ -7,6 +7,7 @@ import { solutions } from '@/config/pages/solutions';
 import { scrollToId } from '@/lib/scroll/scrollTo';
 import { useLenis } from '@/app/providers/SmoothScrollProvider';
 import { gsap, useGSAP } from '@/lib/motion/gsap';
+import { replayTrigger } from '@/lib/motion/reveals';
 import { media } from '@/design-system/tokens';
 import s from './SiteFooter.module.css';
 
@@ -73,9 +74,9 @@ export function SiteFooter() {
       const q = gsap.utils.selector(el);
       const mm = gsap.matchMedia();
       mm.add(media.motionOK, () => {
-        // Entrance: rules draw, wordmark rises
-        gsap.fromTo(q('[data-f-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'expo.inOut', stagger: 0.08, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
-        gsap.fromTo(q('[data-f-word]'), { yPercent: 110 }, { yPercent: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: q('[data-f-word]')[0], start: 'top 95%', once: true } });
+        // Entrance: rules draw, wordmark rises (replays whenever scrolled into view)
+        gsap.fromTo(q('[data-f-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'expo.inOut', stagger: 0.08, scrollTrigger: replayTrigger(el, 'top 88%', 'bottom top') });
+        gsap.fromTo(q('[data-f-word]'), { yPercent: 110 }, { yPercent: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: replayTrigger(q('[data-f-word]')[0], 'top 95%', 'bottom top') });
 
         // Back-to-top ring shows overall page progress
         const ring = q('[data-top-ring]')[0] as unknown as SVGCircleElement | undefined;

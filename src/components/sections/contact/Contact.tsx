@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Container } from '@/components/layout/Container';
 import { gsap, SplitText, useGSAP } from '@/lib/motion/gsap';
+import { replayTrigger } from '@/lib/motion/reveals';
 import { media } from '@/design-system/tokens';
 import { ContactForm } from './ContactForm';
 import s from './Contact.module.css';
@@ -24,9 +25,9 @@ export function Contact() {
       const q = gsap.utils.selector(el);
       const mm = gsap.matchMedia();
       mm.add(media.motionOK, () => {
-        const once = { trigger: el, start: 'top 65%', once: true };
-        gsap.fromTo(q('[data-c-word]'), { yPercent: 115 }, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.08, scrollTrigger: once });
-        gsap.fromTo(q('[data-c-underline]'), { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: 'expo.inOut', delay: 0.7, scrollTrigger: once });
+        const enter = replayTrigger(el, 'top 72%', 'bottom 20%');
+        gsap.fromTo(q('[data-c-word]'), { yPercent: 115 }, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.08, scrollTrigger: enter });
+        gsap.fromTo(q('[data-c-underline]'), { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: 'expo.inOut', delay: 0.7, scrollTrigger: enter });
         SplitText.create(q('[data-c-support]')[0], {
           type: 'lines',
           // Line/word wrappers keep the text readable as-is; 'auto' would put an
@@ -34,13 +35,18 @@ export function Contact() {
           aria: 'none',
           mask: 'lines',
           autoSplit: true,
-          onSplit: (self) => gsap.from(self.lines, { yPercent: 105, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.3, scrollTrigger: once }),
+          onSplit: (self) =>
+            gsap.fromTo(
+              self.lines,
+              { yPercent: 105 },
+              { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.3, scrollTrigger: enter },
+            ),
         });
-        gsap.fromTo(q('[data-prompt]'), { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, delay: 0.6, scrollTrigger: once });
+        gsap.fromTo(q('[data-prompt]'), { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, delay: 0.6, scrollTrigger: enter });
         // Form: each field's underline draws in sequence, then the content settles
         const form = q('[data-contact-form]')[0];
         if (form) {
-          const tl = gsap.timeline({ scrollTrigger: { trigger: form, start: 'top 80%', once: true } });
+          const tl = gsap.timeline({ scrollTrigger: replayTrigger(form, 'top 82%', 'bottom 18%') });
           // Entrance borrows the focus line: it sweeps across each field, then hands
           // control back to CSS (so the line only shows on focus / error).
           tl.fromTo(q('[data-line]'), { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.8, ease: 'expo.inOut', stagger: 0.08 })

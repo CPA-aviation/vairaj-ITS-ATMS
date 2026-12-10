@@ -3,6 +3,7 @@ import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
 import { verticals, verticalAnchor, verticalContactHref, type Vertical } from '@/config/verticals';
 import { gsap, ScrollTrigger, SplitText, useGSAP } from '@/lib/motion/gsap';
+import { replayTrigger } from '@/lib/motion/reveals';
 import { canUseRichPointer } from '@/lib/motion/capabilities';
 import { registerScrollResolver, scrollToId } from '@/lib/scroll/scrollTo';
 import { media } from '@/design-system/tokens';
@@ -114,23 +115,23 @@ export function Verticals() {
           gsap.fromTo(
             intro,
             { clipPath: 'inset(0% 100% 0% 0%)' },
-            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.out', clearProps: 'clipPath', scrollTrigger: { trigger: section, start: 'top 90%', once: true } },
+            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.out', clearProps: 'clipPath', scrollTrigger: replayTrigger(intro, 'top 90%') },
           );
           // Eyebrow, headline reveal + gentle opposing scroll drift, and word-by-word support light-up
           gsap.fromTo(
             q('[data-v-eyebrow]'),
             { yPercent: 115 },
-            { yPercent: 0, duration: 1, ease: 'expo.out', clearProps: 'transform', scrollTrigger: { trigger: intro, start: 'top 88%', once: true } },
+            { yPercent: 0, duration: 1, ease: 'expo.out', clearProps: 'transform', scrollTrigger: replayTrigger(intro, 'top 88%') },
           );
           gsap.fromTo(
             q('[data-beyond] [data-word]'),
             { xPercent: 120 },
-            { xPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, clearProps: 'transform', scrollTrigger: { trigger: intro, start: 'top 85%', once: true } },
+            { xPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, clearProps: 'transform', scrollTrigger: replayTrigger(intro, 'top 85%') },
           );
           gsap.fromTo(
             q('[data-enabling] [data-word]'),
             { yPercent: 115 },
-            { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, delay: 0.2, clearProps: 'transform', scrollTrigger: { trigger: intro, start: 'top 85%', once: true } },
+            { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, delay: 0.2, clearProps: 'transform', scrollTrigger: replayTrigger(intro, 'top 85%') },
           );
           const vDrift = { trigger: intro, start: 'top 70%', end: 'bottom 20%', scrub: 0.6 };
           gsap.fromTo(q('[data-beyond]'), { xPercent: 0 }, { xPercent: pinned ? -3.5 : -2, ease: 'none', scrollTrigger: vDrift });
@@ -202,7 +203,9 @@ export function Verticals() {
 
           /* Trigger factory: inside the horizontal track use containerAnimation */
           const at = (el: Element, start = pinned ? 'left 70%' : 'top 78%') =>
-            pinned ? { trigger: el, containerAnimation: horizontal!, start, once: true } : { trigger: el, start, once: true };
+            pinned
+              ? { trigger: el, containerAnimation: horizontal!, start, end: 'right 35%', toggleActions: 'restart none restart reset' }
+              : replayTrigger(el, start);
           const scrubAcross = (el: Element) =>
             pinned
               ? { trigger: el, containerAnimation: horizontal!, start: 'left right', end: 'right left', scrub: true }

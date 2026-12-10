@@ -10,6 +10,7 @@ import { solutions } from '@/config/pages/solutions';
 import { usePage } from '@/lib/meta/usePage';
 import { usePageReveals } from '@/lib/motion/pageReveals';
 import { gsap, useGSAP } from '@/lib/motion/gsap';
+import { replayTrigger } from '@/lib/motion/reveals';
 import { brand, derived, media } from '@/design-system/tokens';
 import { useLenis } from '@/app/providers/SmoothScrollProvider';
 import { scrollToId } from '@/lib/scroll/scrollTo';
@@ -100,7 +101,11 @@ export default function AboutPage() {
         );
 
         /* Ring arcs draw in */
-        gsap.from(q('[data-arc]'), { strokeDashoffset: 1, duration: 1.4, ease: 'expo.inOut', stagger: 0.12, scrollTrigger: { trigger: q('[data-ring]')[0], start: 'top 80%', once: true } });
+        gsap.fromTo(
+          q('[data-arc]'),
+          { strokeDashoffset: 1 },
+          { strokeDashoffset: 0, duration: 1.4, ease: 'expo.inOut', stagger: 0.12, scrollTrigger: replayTrigger(q('[data-ring]')[0], 'top 80%') },
+        );
       });
 
       /* Approach: pinned on desktop; progress selects the stage */

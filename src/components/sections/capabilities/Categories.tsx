@@ -3,6 +3,7 @@ import { Container } from '@/components/layout/Container';
 import { Figure } from '@/components/ui/Figure';
 import { capabilityAnchor, type Capability, type CapabilityId } from '@/config/capabilities';
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/motion/gsap';
+import { replayTrigger } from '@/lib/motion/reveals';
 import { canUseRichPointer } from '@/lib/motion/capabilities';
 import { media } from '@/design-system/tokens';
 import { CapabilityHead, rollNumbers, ServiceList } from './parts';
@@ -69,7 +70,7 @@ function useCategoryMotion(
       const mm = gsap.matchMedia();
       mm.add(media.motionOK, () => {
         rollNumbers(el, el, { start: 'top 78%' });
-        gsap.fromTo(q('[data-cap-label]'), { autoAlpha: 0, x: -12 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 78%', once: true } });
+        gsap.fromTo(q('[data-cap-label]'), { autoAlpha: 0, x: -12 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: 'expo.out', scrollTrigger: replayTrigger(el, 'top 78%') });
         return setup(q, el);
       });
     },
@@ -77,7 +78,7 @@ function useCategoryMotion(
   );
 }
 
-const once = (trigger: Element, start = 'top 72%') => ({ trigger, start, once: true });
+const atEnter = (trigger: Element, start = 'top 72%') => replayTrigger(trigger, start);
 
 /* ==========================================================================
    01 SOFTWARE ENGINEERING — large horizontal feature panel
@@ -87,10 +88,10 @@ const once = (trigger: Element, start = 'top 72%') => ({ trigger, start, once: t
 function Software({ c }: CatProps) {
   const ref = useRef<HTMLElement>(null);
   useCategoryMotion(ref, (q, el) => {
-    gsap.fromTo(q('[data-cap-word]'), { yPercent: 115 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08, scrollTrigger: once(el) });
-    gsap.fromTo(q('[data-cap-desc]'), { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: once(el, 'top 65%') });
+    gsap.fromTo(q('[data-cap-word]'), { yPercent: 115 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08, scrollTrigger: atEnter(el) });
+    gsap.fromTo(q('[data-cap-desc]'), { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: atEnter(el, 'top 65%') });
     const list = q('[data-services]')[0];
-    gsap.timeline({ scrollTrigger: once(list, 'top 85%') })
+    gsap.timeline({ scrollTrigger: atEnter(list, 'top 85%') })
       .fromTo(q('[data-service-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'expo.inOut', stagger: 0.07 })
       .fromTo(q('[data-service-inner]'), { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.07 }, 0.3);
   });
@@ -128,31 +129,57 @@ function Software({ c }: CatProps) {
 function Ai({ c }: CatProps) {
   const ref = useRef<HTMLElement>(null);
   useCategoryMotion(ref, (q, el) => {
-    // Lock each word's width while it decodes so the title never re-wraps (no layout shift)
-    const lock = (nodes: HTMLElement[]) =>
-      nodes.forEach((n) => {
+    const words = q('[data-cap-word]');
+    const wordTexts = words.map((w) => w.textContent ?? '');
+    const list = q('[data-services]')[0];
+    const names = q('[data-service-inner] span:last-child');
+    const nameTexts = names.map((n) => n.textContent ?? '');
+
+    // Reset clean source text before measuring box width so replays remain exact
+    const lock = (nodes: HTMLElement[], texts: string[]) =>
+      nodes.forEach((n, i) => {
+        n.style.width = '';
+        n.style.height = '';
+        n.textContent = texts[i];
         const r = n.getBoundingClientRect();
         n.style.display = 'inline-block';
         n.style.width = `${r.width}px`;
         n.style.height = `${r.height}px`;
         n.style.whiteSpace = 'nowrap';
       });
-    const unlock = (nodes: HTMLElement[]) =>
-      nodes.forEach((n) => {
+    const unlock = (nodes: HTMLElement[], texts: string[]) =>
+      nodes.forEach((n, i) => {
         n.style.width = '';
         n.style.height = '';
+        n.textContent = texts[i];
       });
-    const words = q('[data-cap-word]');
-    const tl = gsap.timeline({ scrollTrigger: once(el), onStart: () => lock(words), onComplete: () => unlock(words) });
-    words.forEach((w, i) => {
-      tl.to(w, { duration: 1.1, scrambleText: { text: w.textContent ?? '', chars: '01', revealDelay: 0.3, speed: 0.6 } }, i * 0.12);
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        ...atEnter(el),
+        onLeaveBack: () => unlock(words, wordTexts),
+      },
+      onStart: () => lock(words, wordTexts),
+      onComplete: () => unlock(words, wordTexts),
     });
-    gsap.fromTo(q('[data-ai-frame]'), { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: once(el, 'top 70%') });
-    const list = q('[data-services]')[0];
-    const names = q('[data-service-inner] span:last-child');
-    gsap.fromTo(q('[data-service-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'expo.inOut', stagger: 0.06, scrollTrigger: once(list, 'top 85%') });
-    const dtl = gsap.timeline({ scrollTrigger: once(list, 'top 85%'), onStart: () => lock(names), onComplete: () => unlock(names) });
-    names.forEach((n, i) => dtl.to(n, { duration: 0.9, scrambleText: { text: n.textContent ?? '', chars: '01', revealDelay: 0.25, speed: 1 } }, i * 0.08));
+    words.forEach((w, i) => {
+      tl.to(w, { duration: 1.1, scrambleText: { text: wordTexts[i], chars: '01', revealDelay: 0.3, speed: 0.6 } }, i * 0.12);
+    });
+    gsap.fromTo(q('[data-ai-frame]'), { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: atEnter(el, 'top 70%') });
+    gsap.fromTo(q('[data-service-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'expo.inOut', stagger: 0.06, scrollTrigger: atEnter(list, 'top 85%') });
+    const dtl = gsap.timeline({
+      scrollTrigger: {
+        ...atEnter(list, 'top 85%'),
+        onLeaveBack: () => unlock(names, nameTexts),
+      },
+      onStart: () => lock(names, nameTexts),
+      onComplete: () => unlock(names, nameTexts),
+    });
+    names.forEach((n, i) => dtl.to(n, { duration: 0.9, scrambleText: { text: nameTexts[i], chars: '01', revealDelay: 0.25, speed: 1 } }, i * 0.08));
+    return () => {
+      unlock(words, wordTexts);
+      unlock(names, nameTexts);
+    };
   });
 
   return (
@@ -190,8 +217,8 @@ function Ai({ c }: CatProps) {
 function Cloud({ c }: CatProps) {
   const ref = useRef<HTMLElement>(null);
   useCategoryMotion(ref, (q) => {
-    gsap.fromTo(q('[data-cap-word]'), { xPercent: 110 }, { xPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.06, scrollTrigger: once(q('[data-cloud-panel]')[0], 'top 80%') });
-    gsap.fromTo(q('[data-cloud-panel]'), { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: once(q('[data-cloud-panel]')[0], 'top 85%') });
+    gsap.fromTo(q('[data-cap-word]'), { xPercent: 110 }, { xPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.06, scrollTrigger: atEnter(q('[data-cloud-panel]')[0], 'top 80%') });
+    gsap.fromTo(q('[data-cloud-panel]'), { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: atEnter(q('[data-cloud-panel]')[0], 'top 85%') });
     const track = q('[data-track]')[0];
     const wrap = track?.parentElement;
     if (track && wrap) {
@@ -322,10 +349,10 @@ function Security({ c }: CatProps) {
 
   useCategoryMotion(ref, (q, el) => {
     // Tightening (transform only — no reflow): words start wide and lock into place
-    gsap.fromTo(q('[data-cap-word]'), { scaleX: 1.6, autoAlpha: 0, transformOrigin: '0% 50%' }, { scaleX: 1, autoAlpha: 1, duration: 1.6, ease: 'expo.out', stagger: 0.08, scrollTrigger: once(el) });
-    gsap.fromTo(q('[data-cap-desc]'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'expo.out', scrollTrigger: once(el, 'top 60%') });
+    gsap.fromTo(q('[data-cap-word]'), { scaleX: 1.6, autoAlpha: 0, transformOrigin: '0% 50%' }, { scaleX: 1, autoAlpha: 1, duration: 1.6, ease: 'expo.out', stagger: 0.08, scrollTrigger: atEnter(el) });
+    gsap.fromTo(q('[data-cap-desc]'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'expo.out', scrollTrigger: atEnter(el, 'top 60%') });
     const list = q('[data-services]')[0];
-    gsap.fromTo(q('[data-service]'), { clipPath: 'inset(0% 50% 0% 50%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'expo.inOut', stagger: 0.06, scrollTrigger: once(list, 'top 85%') });
+    gsap.fromTo(q('[data-service]'), { clipPath: 'inset(0% 50% 0% 50%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'expo.inOut', stagger: 0.06, scrollTrigger: atEnter(list, 'top 85%') });
   });
 
   return (
@@ -370,9 +397,9 @@ function Security({ c }: CatProps) {
 function Enterprise({ c }: CatProps) {
   const ref = useRef<HTMLElement>(null);
   useCategoryMotion(ref, (q, el) => {
-    gsap.fromTo(q('[data-cap-word]'), { xPercent: -110 }, { xPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.14, scrollTrigger: once(el) });
+    gsap.fromTo(q('[data-cap-word]'), { xPercent: -110 }, { xPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.14, scrollTrigger: atEnter(el) });
     const list = q('[data-services]')[0];
-    gsap.timeline({ scrollTrigger: once(list, 'top 85%') })
+    gsap.timeline({ scrollTrigger: atEnter(list, 'top 85%') })
       .fromTo(q('[data-service-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'expo.inOut', stagger: 0.09 })
       .fromTo(q('[data-service-inner]'), { xPercent: -100 }, { xPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.09 }, 0.15);
   });
@@ -408,9 +435,9 @@ function Enterprise({ c }: CatProps) {
 function Hardware({ c }: CatProps) {
   const ref = useRef<HTMLElement>(null);
   useCategoryMotion(ref, (q, el) => {
-    gsap.fromTo(q('[data-cap-word]'), { yPercent: -115 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06, scrollTrigger: once(el) });
+    gsap.fromTo(q('[data-cap-word]'), { yPercent: -115 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06, scrollTrigger: atEnter(el) });
     const list = q('[data-services]')[0];
-    gsap.timeline({ scrollTrigger: once(list, 'top 85%') })
+    gsap.timeline({ scrollTrigger: atEnter(list, 'top 85%') })
       .fromTo(q('[data-service-rule]'), { scaleX: 0, transformOrigin: '100% 50%' }, { scaleX: 1, duration: 0.9, ease: 'expo.inOut', stagger: 0.06 })
       .fromTo(q('[data-service-inner]'), { xPercent: 40, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, 0.2);
   });
@@ -450,8 +477,8 @@ function Hardware({ c }: CatProps) {
 function Consulting({ c }: CatProps) {
   const ref = useRef<HTMLElement>(null);
   useCategoryMotion(ref, (q, el) => {
-    gsap.fromTo(q('[data-cap-word]'), { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut', stagger: 0.1, scrollTrigger: once(el) });
-    gsap.fromTo(q('[data-cap-desc]'), { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.inOut', scrollTrigger: once(el, 'top 65%') });
+    gsap.fromTo(q('[data-cap-word]'), { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut', stagger: 0.1, scrollTrigger: atEnter(el) });
+    gsap.fromTo(q('[data-cap-desc]'), { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.inOut', scrollTrigger: atEnter(el, 'top 65%') });
   });
 
   return (
@@ -487,10 +514,10 @@ const PAN = [
 function Talent({ c }: CatProps) {
   const ref = useRef<HTMLElement>(null);
   useCategoryMotion(ref, (q, el) => {
-    gsap.fromTo(q('[data-cap-word]'), { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 1.3, ease: 'expo.out', stagger: 0.07, scrollTrigger: once(el, 'top 60%') });
+    gsap.fromTo(q('[data-cap-word]'), { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 1.3, ease: 'expo.out', stagger: 0.07, scrollTrigger: atEnter(el, 'top 60%') });
     gsap.fromTo(q('[data-talent-card]'), { yPercent: 18 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
     const list = q('[data-services]')[0];
-    gsap.fromTo(q('[data-service]'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.08, scrollTrigger: once(list, 'top 85%') });
+    gsap.fromTo(q('[data-service]'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.08, scrollTrigger: atEnter(list, 'top 85%') });
 
     // Hover a service → pan the lab view (fine pointers)
     if (!canUseRichPointer()) return;

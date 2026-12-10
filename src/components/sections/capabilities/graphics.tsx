@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap, useGSAP } from '@/lib/motion/gsap';
-import { drawStrokes } from '@/lib/motion/reveals';
+import { drawStrokes, replayTrigger } from '@/lib/motion/reveals';
 import { canUseRichPointer, prefersReducedMotion } from '@/lib/motion/capabilities';
 import { brand, media } from '@/design-system/tokens';
 import s from './Categories.module.css';
@@ -191,7 +191,7 @@ export function SecurityLayers() {
             ease: 'expo.out',
             stagger: 0.14,
             clearProps: 'transform,opacity', // hand back to CSS hover transforms
-            scrollTrigger: { trigger: svg, start: 'top 75%', once: true },
+            scrollTrigger: replayTrigger(svg, 'top 75%'),
           },
         );
         drawStrokes(q('[data-layer-path]'), { trigger: svg, start: 'top 75%', stagger: 0.14 });
@@ -314,7 +314,7 @@ export function WorkflowDiagram() {
       const mm = gsap.matchMedia();
       mm.add(media.motionOK, () => {
         // Sequential flow: modules open one after another, then their routes draw
-        const tl = gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 75%', once: true } });
+        const tl = gsap.timeline({ scrollTrigger: replayTrigger(svg, 'top 75%') });
         tl.fromTo(q('[data-hub]'), { clipPath: 'inset(0% 50% 0% 50%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.inOut' });
         q('[data-mod]').forEach((m, i) => {
           tl.fromTo(m, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'expo.inOut' }, 0.35 + i * 0.12);
@@ -426,7 +426,7 @@ export function ConsultingTimeline() {
         gsap.fromTo(
           q('[data-tick]'),
           { opacity: 0 },
-          { opacity: 1, stagger: 0.03, duration: 0.3, scrollTrigger: { trigger: el, start: 'top 80%', once: true } },
+          { opacity: 1, stagger: 0.03, duration: 0.3, scrollTrigger: replayTrigger(el, 'top 80%') },
         );
       });
     },

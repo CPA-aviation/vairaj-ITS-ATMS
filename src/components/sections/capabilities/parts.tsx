@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useSyncExternalStore, type ReactNode } fro
 import { Button } from '@/components/ui/Button';
 import { capabilities, capabilityAnchor, capabilityContactHref, type Capability } from '@/config/capabilities';
 import { gsap } from '@/lib/motion/gsap';
+import { replayTrigger } from '@/lib/motion/reveals';
 import { useLenis } from '@/app/providers/SmoothScrollProvider';
 import s from './Capabilities.module.css';
 
@@ -74,7 +75,7 @@ export function rollNumbers(scope: Element, trigger: Element, { start = 'top 75%
       duration,
       ease: 'expo.inOut',
       stagger: 0.12,
-      scrollTrigger: { trigger, start, once: true },
+      scrollTrigger: replayTrigger(trigger, start),
     },
   );
 }

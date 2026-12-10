@@ -328,7 +328,8 @@ export function Schematic({ kind, title }: { kind: SchematicKind; title: string 
   useInViewOnce(ref, (svg) => {
     if (prefersReducedMotion()) return;
     const q = gsap.utils.selector(svg);
-    gsap.fromTo(q('[data-draw]'), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: 'power3.inOut', stagger: 0.02 });
+    const tween = gsap.fromTo(q('[data-draw]'), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: 'power3.inOut', stagger: 0.02 });
+    return () => tween.kill();
   }, 0.25);
 
   useVisibleLoop(ref, () => {

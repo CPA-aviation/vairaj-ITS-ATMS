@@ -3,7 +3,7 @@ import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
 import { capabilities } from '@/config/capabilities';
 import { gsap, useGSAP } from '@/lib/motion/gsap';
-import { drawStrokes, maskRise } from '@/lib/motion/reveals';
+import { drawStrokes, maskRise, replayTrigger } from '@/lib/motion/reveals';
 import { media } from '@/design-system/tokens';
 import { useScrollToCapability } from './parts';
 import s from './Categories.module.css';
@@ -43,7 +43,7 @@ export function Closing() {
         gsap.fromTo(
           q('[data-node]'),
           { scale: 0, autoAlpha: 0 },
-          { scale: 1, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: diagram, start: 'top 70%', once: true } },
+          { scale: 1, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.06, scrollTrigger: replayTrigger(diagram, 'top 70%') },
         );
         // An Ignition pulse travels the chain 01 → 08 while the diagram is in view
         const pulse = gsap.fromTo(

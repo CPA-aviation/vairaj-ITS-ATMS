@@ -2,7 +2,7 @@ import { Fragment, useRef } from 'react';
 import { Container } from '@/components/layout/Container';
 import { Figure } from '@/components/ui/Figure';
 import { gsap, SplitText, useGSAP } from '@/lib/motion/gsap';
-import { clipReveal, maskRise } from '@/lib/motion/reveals';
+import { clipReveal, maskRise, replayTrigger } from '@/lib/motion/reveals';
 import { derived, media } from '@/design-system/tokens';
 import { IntroSchematic } from './IntroSchematic';
 import { IntroConnector } from './IntroConnector';
@@ -122,7 +122,7 @@ export function Intro() {
           } else {
             /* Compact: no pin — the same beats play on entry */
             gsap
-              .timeline({ scrollTrigger: { trigger: s2, start: 'top 82%', once: true } })
+              .timeline({ scrollTrigger: replayTrigger(s2, 'top 82%') })
               .to(s2Chars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.022 })
               .to(marks, { scaleX: 1, duration: 0.7, ease: 'power3.inOut', stagger: 0.12 }, '-=0.5');
             gsap.to(s1, {
@@ -143,19 +143,23 @@ export function Intro() {
             linesClass: s.splitLine,
             autoSplit: true,
             onSplit: (self) =>
-              gsap.from(self.lines, {
-                yPercent: 110,
-                duration: 1.2,
-                ease: 'expo.out',
-                stagger: 0.09,
-                scrollTrigger: { trigger: self.lines[0], start: 'top 85%', once: true },
-              }),
+              gsap.fromTo(
+                self.lines,
+                { yPercent: 110 },
+                {
+                  yPercent: 0,
+                  duration: 1.2,
+                  ease: 'expo.out',
+                  stagger: 0.09,
+                  scrollTrigger: replayTrigger(self.lines[0], 'top 85%'),
+                },
+              ),
           });
 
           /* Disciplines: hairline draws, label slides in sideways */
           const list = q('[data-disciplines]')[0];
           gsap
-            .timeline({ scrollTrigger: { trigger: list, start: 'top 80%', once: true } })
+            .timeline({ scrollTrigger: replayTrigger(list, 'top 80%') })
             .fromTo(q('[data-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'expo.inOut', stagger: 0.06 })
             .fromTo(q('[data-item]'), { xPercent: -102 }, { xPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.06 }, 0.25);
           maskRise(q('[data-body-label]'), { trigger: list, start: 'top 85%' });

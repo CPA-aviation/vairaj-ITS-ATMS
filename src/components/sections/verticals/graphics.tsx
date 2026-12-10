@@ -20,11 +20,14 @@ export function ProcessFlow() {
 
   useInViewOnce(ref, (svg) => {
     if (prefersReducedMotion()) return;
-    const q = gsap.utils.selector(svg);
-    gsap
-      .timeline()
-      .fromTo(q('[data-stage]'), { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'expo.inOut', stagger: 0.15 })
-      .fromTo(q('[data-lane]'), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut', stagger: 0.05 }, 0.4);
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(svg);
+      gsap
+        .timeline()
+        .fromTo(q('[data-stage]'), { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'expo.inOut', stagger: 0.15 })
+        .fromTo(q('[data-lane]'), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut', stagger: 0.05 }, 0.4);
+    }, svg);
+    return () => ctx.kill();
   });
 
   useVisibleLoop(ref, () =>
@@ -81,16 +84,19 @@ export function PeopleNetwork({ active }: { active: number | null }) {
   const ref = useRef<SVGSVGElement>(null);
   useInViewOnce(ref, (svg) => {
     if (prefersReducedMotion()) return;
-    const q = gsap.utils.selector(svg);
-    // Links grow from their first node (attr tween — dash-drawing is unreliable
-    // with non-scaling strokes on a stretched viewBox)
-    q('[data-link]').forEach((el, k) => {
-      const [a, b] = LINKS[k];
-      const [ax, ay] = NODES[a];
-      const [bx, by] = NODES[b];
-      gsap.fromTo(el, { attr: { d: `M${ax} ${ay} L${ax} ${ay}` } }, { attr: { d: `M${ax} ${ay} L${bx} ${by}` }, duration: 1.2, ease: 'power2.inOut', delay: k * 0.06 });
-    });
-    gsap.fromTo(q('[data-node]'), { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.6, ease: 'expo.out', stagger: 0.05, delay: 0.4 });
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(svg);
+      // Links grow from their first node (attr tween — dash-drawing is unreliable
+      // with non-scaling strokes on a stretched viewBox)
+      q('[data-link]').forEach((el, k) => {
+        const [a, b] = LINKS[k];
+        const [ax, ay] = NODES[a];
+        const [bx, by] = NODES[b];
+        gsap.fromTo(el, { attr: { d: `M${ax} ${ay} L${ax} ${ay}` } }, { attr: { d: `M${ax} ${ay} L${bx} ${by}` }, duration: 1.2, ease: 'power2.inOut', delay: k * 0.06 });
+      });
+      gsap.fromTo(q('[data-node]'), { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.6, ease: 'expo.out', stagger: 0.05, delay: 0.4 });
+    }, svg);
+    return () => ctx.kill();
   });
   // Highlight a different cluster for each hovered service
   const hot = active === null ? -1 : (active * 2) % NODES.length;
