@@ -15,13 +15,14 @@
 
 .top {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-12) var(--grid-gutter);
   padding-bottom: var(--space-16);
 }
 
 @media (min-width: 640px) {
   .top {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
   }
 
   .brand {
@@ -164,6 +165,7 @@
 }
 
 .contactLink svg {
+  flex: none;
   width: 16px;
   height: 16px;
   color: var(--color-ignition);
@@ -258,7 +260,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding-block: var(--space-5) var(--space-6);
+  padding-block: var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
 }
 
 .copy {
@@ -320,4 +322,26 @@
 .toTop:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
+}
+
+@media (max-width: 639px) {
+  .top > :nth-child(2) ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+}
+
+@media (pointer: coarse), (max-width: 1023px) {
+  .col ul,
+  .twoLists {
+    row-gap: var(--space-1);
+  }
+
+  .link,
+  .contactLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    max-width: 100%;
+  }
 }

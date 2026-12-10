@@ -12,3 +12,17 @@
 .actions {
   margin-top: var(--space-10);
 }
+
+@media (max-height: 500px) {
+  .page {
+    padding-block: calc(var(--header-height) + var(--space-4)) var(--space-4);
+  }
+
+  .title {
+    margin-block: var(--space-3);
+  }
+
+  .actions {
+    margin-top: var(--space-5);
+  }
+}

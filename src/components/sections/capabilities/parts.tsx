@@ -30,7 +30,9 @@ export function useScrollToCapability() {
   return (c: Capability) => {
     const el = document.getElementById(capabilityAnchor(c));
     if (!el) return;
-    const offset = -(document.querySelector('header')?.getBoundingClientRect().height ?? 72) - 52;
+    const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+    const indexHeight = document.querySelector('[data-capability-index]')?.getBoundingClientRect().height ?? 0;
+    const offset = -(headerHeight + indexHeight);
     if (lenis) lenis.scrollTo(el, { offset, duration: 1.4 });
     else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: 'smooth' });
     history.replaceState(null, '', `#${capabilityAnchor(c)}`);
@@ -201,13 +203,14 @@ export function CapabilityIndex() {
   }, [active]);
 
   return (
-    <nav className={s.index} aria-label="Capabilities" data-surface="graphite">
+    <nav className={s.index} aria-label="Capabilities" data-surface="graphite" data-capability-index>
       <ol ref={listRef} role="list" className={s.indexList}>
         {capabilities.map((c, i) => (
           <li key={c.id}>
             <a
               href={`#${capabilityAnchor(c)}`}
               className={s.indexLink}
+              aria-label={`${c.index} ${c.short}`}
               aria-current={active === i ? 'location' : undefined}
               onClick={(e) => {
                 e.preventDefault();

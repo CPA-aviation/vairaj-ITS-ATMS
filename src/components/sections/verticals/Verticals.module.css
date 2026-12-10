@@ -681,6 +681,49 @@
   }
 }
 
+/* On shallow laptops the pinned track cannot scroll vertically. Keep the
+   four panels between the fixed header and the progress links. */
+@media (min-width: 1024px) and (min-height: 600px) and (max-height: 800px) and (prefers-reduced-motion: no-preference) {
+  .head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    align-items: start;
+  }
+
+  .letter {
+    grid-row: span 2;
+    font-size: min(4.5rem, 10svh);
+  }
+
+  .title {
+    font-size: min(var(--fs-h2), 5.2svh);
+  }
+
+  .rows:not(.rowsGrid) {
+    margin-top: var(--space-4);
+  }
+
+  .row,
+  .rowsEditorial .row,
+  .rowsTwoCol .row {
+    padding-block: var(--space-1);
+  }
+
+  .discuss {
+    margin-top: var(--space-3);
+  }
+
+  .aText,
+  .dFigure {
+    grid-column: 1 / span 6;
+  }
+
+  .dText {
+    grid-column: 7 / -1;
+  }
+}
+
 /* Stacked layout: the C text sits over the image, so the scrim covers it evenly */
 @media (max-width: 1023px) {
   .cBackdrop::after {

@@ -23,6 +23,7 @@
 
 .introInner {
   position: relative;
+  container-type: inline-size;
 }
 
 /* The grid boundary the headline crosses */
@@ -62,6 +63,8 @@
   font-stretch: var(--stretch-display);
   font-weight: var(--fw-light);
   font-size: var(--fs-display-xxl);
+  /* Leave room for "Boundaries." and its existing sideways travel. */
+  font-size: min(var(--fs-display-xxl), 15cqi);
   line-height: 0.9;
   letter-spacing: var(--ls-display);
   color: var(--color-graphite);
@@ -131,8 +134,13 @@
   justify-content: space-between;
 }
 
+.indexList > li {
+  flex: 1;
+}
+
 .indexLink {
   display: flex;
+  justify-content: center;
   align-items: baseline;
   gap: var(--space-2);
   padding-block: var(--space-4);
@@ -158,6 +166,10 @@
 }
 
 @media (min-width: 1024px) {
+  .indexList > li {
+    flex: 0 1 auto;
+  }
+
   .indexName {
     display: inline;
   }

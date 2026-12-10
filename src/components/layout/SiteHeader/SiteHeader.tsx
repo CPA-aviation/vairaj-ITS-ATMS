@@ -49,11 +49,20 @@ export function SiteHeader() {
   }, [location.pathname]);
 
   useEffect(() => {
+    if (!menuOpen) return;
     const desktop = window.matchMedia('(min-width: 1024px)');
-    const onChange = () => desktop.matches && setMenuOpen(false);
+    const onChange = () => {
+      if (!desktop.matches) return;
+      setMenuOpen(false);
+      // The toggle and dialog are now display:none. Leave keyboard focus on
+      // the visible navigation rather than a disappearing menu control.
+      const links = listRef.current;
+      (links?.querySelector<HTMLElement>('[aria-current="page"]') ?? links?.querySelector('a'))?.focus({ preventScroll: true });
+    };
     desktop.addEventListener('change', onChange);
+    onChange();
     return () => desktop.removeEventListener('change', onChange);
-  }, []);
+  }, [menuOpen]);
 
   // --- Hover indicator: one Ignition hairline that glides between links ----
   const moveIndicatorTo = useCallback((target: HTMLElement | null, immediate = false) => {
@@ -114,7 +123,7 @@ export function SiteHeader() {
       <div className={styles.backdrop} aria-hidden="true" />
       <Container className={styles.bar}>
         <div className={styles.start} data-nav-reveal>
-          <Wordmark />
+          <Wordmark onClick={() => setMenuOpen(false)} />
         </div>
 
         <nav className={styles.nav} aria-label="Primary">

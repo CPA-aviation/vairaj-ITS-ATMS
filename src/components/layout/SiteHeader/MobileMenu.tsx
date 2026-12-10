@@ -21,6 +21,7 @@ type MobileMenuProps = {
  */
 export function MobileMenu({ open, onClose, toggleRef }: MobileMenuProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const closeRef = useRef<gsap.core.Tween | null>(null);
   const lenis = useLenis();
@@ -63,18 +64,19 @@ export function MobileMenu({ open, onClose, toggleRef }: MobileMenuProps) {
       isFirst.current = false;
       if (!open) return;
     }
-    const html = document.documentElement;
     if (open) {
-      html.dataset.menuOpen = 'true';
-      lenis?.stop();
+      if (navRef.current) navRef.current.scrollTop = 0;
       closeRef.current?.kill(); // stop an in-progress close only
       tl.restart();
       // Focus the first link once it is visible
       const first = root.querySelector<HTMLElement>('[data-menu-focus]');
-      window.setTimeout(() => first?.focus({ preventScroll: true }), 350);
+      const timer = window.setTimeout(() => {
+        if (document.activeElement === toggleRef.current || document.activeElement === document.body) {
+          first?.focus({ preventScroll: true });
+        }
+      }, 350);
+      return () => window.clearTimeout(timer);
     } else {
-      delete html.dataset.menuOpen;
-      lenis?.start();
       // Dedicated exit (0.55s) — faster than the 1.4s entrance
       tl.pause();
       if (prefersReducedMotion()) {
@@ -90,6 +92,17 @@ export function MobileMenu({ open, onClose, toggleRef }: MobileMenuProps) {
         });
       }
     }
+  }, [open, toggleRef]);
+
+  // Release exactly this menu's lock on close, unmount or pointer/breakpoint change.
+  useEffect(() => {
+    if (!open) return;
+    document.documentElement.dataset.menuOpen = 'true';
+    lenis?.stop();
+    return () => {
+      delete document.documentElement.dataset.menuOpen;
+      lenis?.start();
+    };
   }, [open, lenis]);
 
   // Escape + focus trap
@@ -122,14 +135,6 @@ export function MobileMenu({ open, onClose, toggleRef }: MobileMenuProps) {
     return () => document.removeEventListener('keydown', onKey);
   }, [open, onClose, toggleRef]);
 
-  // Never leave the page locked if the component unmounts while open
-  useEffect(
-    () => () => {
-      delete document.documentElement.dataset.menuOpen;
-    },
-    [],
-  );
-
   return (
     <div
       ref={rootRef}
@@ -142,7 +147,7 @@ export function MobileMenu({ open, onClose, toggleRef }: MobileMenuProps) {
       inert={!open}
       data-surface="graphite"
     >
-      <nav aria-label="Mobile" className={styles.inner}>
+      <nav ref={navRef} aria-label="Mobile" className={styles.inner} data-lenis-prevent>
         <ol role="list" className={styles.list}>
           {allNav.map((item, i) => (
             <li key={item.to} className={styles.item}>

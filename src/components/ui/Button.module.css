@@ -14,6 +14,7 @@
   align-items: center;
   justify-content: space-between;
   --btn-gap: var(--space-6);
+  max-width: 100%;
   min-height: 3.25rem;
   padding: 0 var(--space-5) 0 var(--space-6);
   overflow: hidden;
@@ -26,7 +27,7 @@
   font-weight: var(--fw-medium);
   letter-spacing: var(--ls-nav);
   line-height: 1;
-  white-space: nowrap;
+  white-space: normal;
   transition: color var(--dur-base) var(--ease-out-quart),
     border-color var(--dur-base) var(--ease-out-quart);
 }
@@ -45,9 +46,15 @@
 .inner {
   display: inline-flex;
   flex: 1;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: var(--btn-gap);
+}
+
+.inner > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .arrow {
@@ -142,6 +149,21 @@
   min-height: 3.75rem;
   padding-inline: var(--space-8) var(--space-6);
   font-size: var(--fs-body-l);
+}
+
+@media (max-width: 639px) {
+  .large {
+    --btn-gap: var(--space-4);
+    padding: var(--space-3) var(--space-5);
+    line-height: 1.2;
+  }
+}
+
+@media (pointer: coarse), (max-width: 1023px) {
+  .link,
+  .small {
+    min-height: 44px;
+  }
 }
 
 /* --- States -------------------------------------------------------------- */

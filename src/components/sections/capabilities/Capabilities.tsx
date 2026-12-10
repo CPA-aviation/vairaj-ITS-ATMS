@@ -1,7 +1,7 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Container } from '@/components/layout/Container';
 import { capabilities } from '@/config/capabilities';
-import { gsap, ScrollTrigger, SplitText, useGSAP } from '@/lib/motion/gsap';
+import { gsap, SplitText, useGSAP } from '@/lib/motion/gsap';
 import { maskRise } from '@/lib/motion/reveals';
 import { brand, derived, media } from '@/design-system/tokens';
 import { activeStore, CapabilityIndex } from './parts';
@@ -20,28 +20,37 @@ const SUPPORTING =
 export function Capabilities() {
   const root = useRef<HTMLElement>(null);
 
+  // Follow the section actually crossing the reading line, even when a
+  // rotation adds/removes pinned space elsewhere on the page.
+  useEffect(() => {
+    const categories = [...root.current!.querySelectorAll<HTMLElement>('[data-capability]')];
+    let observer: IntersectionObserver;
+    const observe = () => {
+      observer?.disconnect();
+      const height = document.documentElement.clientHeight;
+      const line = Math.floor(height * 0.55);
+      observer = new IntersectionObserver(() => {
+        activeStore.set(categories.findIndex((category) => {
+          const box = category.getBoundingClientRect();
+          return box.top <= line && box.bottom > line;
+        }));
+      }, { rootMargin: `-${line}px 0px -${Math.max(0, height - line - 1)}px 0px` });
+      categories.forEach((category) => observer.observe(category));
+    };
+    observe();
+    window.addEventListener('resize', observe);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', observe);
+      activeStore.set(-1);
+    };
+  }, []);
+
   useGSAP(
     () => {
       const section = root.current!;
       const q = gsap.utils.selector(section);
       const intro = q('[data-cap-intro]')[0];
-
-      /* Active category tracking (index bar) — also without motion */
-      q('[data-capability]').forEach((el, i) => {
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 55%',
-          end: 'bottom 55%',
-          onToggle: (self) => self.isActive && activeStore.set(i),
-        });
-      });
-      ScrollTrigger.create({
-        trigger: q('[data-categories]')[0],
-        start: 'top 55%',
-        end: 'bottom 55%',
-        onLeave: () => activeStore.set(-1),
-        onLeaveBack: () => activeStore.set(-1),
-      });
 
       const mm = gsap.matchMedia();
       mm.add({ motion: media.motionOK, desktop: media.laptop }, (ctx) => {

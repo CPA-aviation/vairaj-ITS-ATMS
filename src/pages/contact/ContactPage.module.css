@@ -22,6 +22,8 @@
 
 .heroGrid {
   display: grid;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6) var(--grid-gutter);
 }
 
@@ -36,7 +38,7 @@
   font-family: var(--font-display);
   font-stretch: var(--stretch-display);
   font-weight: var(--fw-regular);
-  font-size: var(--fs-display-xl);
+  font-size: min(var(--fs-display-xl), 14.1cqi);
   line-height: 0.94;
   letter-spacing: var(--ls-display);
 }
@@ -95,6 +97,7 @@
 
 .bodyGrid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-12) var(--grid-gutter);
 }
 
@@ -157,7 +160,22 @@
 }
 
 .panel {
+  min-width: 0;
   padding: clamp(1.5rem, 1rem + 3vw, 4rem);
+}
+
+@media (max-width: 639px) {
+  .panel {
+    /* Avoid a second full page gutter around already-inset form controls. */
+    padding-inline: var(--space-4);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gutter);
+  }
 }
 
 .panelHead {

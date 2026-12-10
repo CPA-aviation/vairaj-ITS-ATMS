@@ -18,6 +18,8 @@
 
 .heroGrid {
   display: grid;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8) var(--grid-gutter);
 }
 
@@ -40,8 +42,8 @@
   font-family: var(--font-display);
   font-stretch: var(--stretch-heading);
   font-weight: var(--fw-regular);
-  /* Capped: the container stops growing at large widths, the type should too */
-  font-size: min(var(--fs-display-xl), 6.5rem);
+  /* Fit the three animated lines inside the gutter, including on narrow phones. */
+  font-size: min(var(--fs-display-xl), 11.2cqi, 6.5rem);
   line-height: 0.96;
   letter-spacing: var(--ls-display);
 }
@@ -184,7 +186,12 @@
 
 @media (max-width: 767px) {
   .stationLabel {
-    display: none;
+    /* Keep a visible destination number; eight full labels would collide. */
+    font-size: 0;
+  }
+
+  .stationLabel :global(.t-index) {
+    font-size: var(--fs-label-s);
   }
 }
 

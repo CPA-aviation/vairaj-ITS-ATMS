@@ -52,6 +52,7 @@
   gap: var(--space-3);
   align-items: center;
   height: var(--header-height);
+  padding-top: env(safe-area-inset-top);
 }
 
 @media (min-width: 1024px) {
@@ -183,7 +184,7 @@
 
 /* Hide the header CTA while the overlay is open (its own CTA takes over) */
 .header[data-menu-open="true"] .cta {
-  visibility: hidden;
+  display: none;
 }
 
 .toggle {
@@ -244,4 +245,13 @@
 
 .toggle[aria-expanded="true"] .toggleIcon > span:last-child {
   transform: rotate(-45deg);
+}
+
+@media (pointer: coarse) {
+  .wordmark,
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }

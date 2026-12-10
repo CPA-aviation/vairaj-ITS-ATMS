@@ -15,6 +15,8 @@
 
 .heroGrid {
   display: grid;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8) var(--grid-gutter);
   align-content: space-between;
 }
@@ -36,7 +38,7 @@
   font-family: var(--font-display);
   font-stretch: var(--stretch-display);
   font-weight: var(--fw-regular);
-  font-size: var(--fs-display-xl);
+  font-size: min(var(--fs-display-xl), 12.8cqi);
   line-height: 0.94;
   letter-spacing: var(--ls-display);
 }
@@ -128,6 +130,20 @@
   }
 }
 
+/* Keep the ten animated bars equal; longer captions can use the space
+   beside the shorter ones without widening the bars themselves. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .barName {
+    justify-self: center;
+    width: max-content;
+    max-width: calc(100% + 1.5rem);
+  }
+}
+
 @media (min-width: 1024px) {
   .heroGrid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -140,6 +156,7 @@
 
   .heroTitle {
     grid-column: 1 / span 8;
+    font-size: min(var(--fs-display-xl), 8.4cqi);
   }
 
   .heroSupport {
@@ -155,6 +172,7 @@
 
 .bodyGrid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-12) var(--grid-gutter);
 }
 
@@ -208,6 +226,7 @@
 
 .chapter {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
   padding-block: var(--space-16);
   border-top: 1px solid var(--line-strong);
@@ -222,7 +241,13 @@
 .chHead {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-6);
+  gap: clamp(var(--space-3), 3vw, var(--space-6));
+}
+
+@media (max-width: 359px) {
+  .chHead {
+    flex-direction: column;
+  }
 }
 
 .chIndex {
@@ -253,11 +278,13 @@
 
 .panel {
   margin: 0;
-  padding: var(--space-6) var(--space-6) var(--space-3);
+  padding: clamp(var(--space-3), 3vw, var(--space-6)) clamp(var(--space-3), 3vw, var(--space-6)) var(--space-3);
 }
 
 .panelCap {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
   justify-content: space-between;
   margin-top: var(--space-3);
   padding-top: var(--space-3);
