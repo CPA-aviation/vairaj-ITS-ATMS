@@ -202,7 +202,8 @@ export function SiteFooter() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      if (!motionQuery.matches) {
+      const reduced = motionQuery.matches;
+      if (!reduced) {
         if (targetOn > 0.5) {
           emitAcc += dt;
           if (emitAcc > 0.055) {
@@ -273,12 +274,20 @@ export function SiteFooter() {
           }
         }
         ctx.globalCompositeOperation = 'source-over';
+      } else {
+        sparks.length = 0;
+        emitAcc = 0;
       }
 
-      if (targetOn > 0.01 || curOn > 0.01 || sparks.length > 0) {
+      // The glow still follows genuine hover in reduced motion, but once
+      // settled it can wait for pointer input rather than repainting forever.
+      const glowMoving = targetOn
+        ? 1 - curOn > 0.001 || Math.abs(targetX - curX) > 0.05 || Math.abs(targetY - curY) > 0.05 || Math.abs(ang) > 0.005
+        : curOn > 0.01;
+      if ((!reduced && targetOn) || glowMoving || sparks.length > 0) {
         raf = requestAnimationFrame(tick);
       } else {
-        wrap.style.setProperty('--spark-on', '0');
+        wrap.style.setProperty('--spark-on', String(targetOn));
         raf = 0;
       }
     };
@@ -331,6 +340,10 @@ export function SiteFooter() {
       startLoop();
     };
 
+    const onMotionChange = () => {
+      if (targetOn || sparks.length) startLoop();
+    };
+    motionQuery.addEventListener('change', onMotionChange);
     wrap.addEventListener('pointerenter', onEnter);
     wrap.addEventListener('pointermove', onMove);
     wrap.addEventListener('pointerleave', onLeave);
@@ -339,6 +352,7 @@ export function SiteFooter() {
     return () => {
       ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
+      motionQuery.removeEventListener('change', onMotionChange);
       wrap.removeEventListener('pointerenter', onEnter);
       wrap.removeEventListener('pointermove', onMove);
       wrap.removeEventListener('pointerleave', onLeave);

@@ -3,32 +3,36 @@ import { useLocation } from 'react-router-dom';
 import { ScrollTrigger } from '@/lib/motion/gsap';
 import { whenFontsReady } from '@/lib/motion/intro';
 import { useLenis } from '@/app/providers/SmoothScrollProvider';
-import { scrollToId } from './scrollTo';
+import { idFromHash, scrollToId } from './scrollTo';
 
-/**
- * Honours `#section` in the URL on the home page — after fonts and every
- * ScrollTrigger (pins add height) have settled, so the jump lands exactly.
- * Used for /contact and /capabilities redirects, footer links and deep links.
- */
+/** Resolve a route's fragment after fonts and pinned layouts are measured. */
 export function useHashScroll() {
   const { hash, key } = useLocation();
   const lenis = useLenis();
 
   useEffect(() => {
-    if (!hash) return;
-    const id = decodeURIComponent(hash.slice(1));
+    const id = idFromHash(hash);
+    if (!id) return;
     let cancelled = false;
+    const timers: number[] = [];
+
+    const jump = () => {
+      // A same-page index click can replace the hash without a route render.
+      if (cancelled || window.location.hash !== hash) return;
+      ScrollTrigger.refresh();
+      scrollToId(id, { lenis, immediate: true, updateHash: false });
+    };
+
     whenFontsReady().then(() => {
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          if (cancelled) return;
-          ScrollTrigger.refresh();
-          scrollToId(id, { lenis, immediate: true });
-        }),
-      );
+      if (cancelled) return;
+      requestAnimationFrame(() => requestAnimationFrame(jump));
+      // Desktop pins (and late layout) can move the target after the first jump.
+      timers.push(window.setTimeout(jump, 120), window.setTimeout(jump, 480));
     });
+
     return () => {
       cancelled = true;
+      timers.forEach((timer) => window.clearTimeout(timer));
     };
     // key: re-run when the same hash is navigated to again
   }, [hash, key, lenis]);

@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import {
   EnquiryNotConfiguredError,
   formatEnquiry,
+  prepareEnquiry,
   submitEnquiry,
   type EnquiryPayload,
 } from '@/lib/contact/submitEnquiry';
@@ -16,8 +17,8 @@ type Errors = Partial<Record<Field, string>>;
 type Status =
   | { kind: 'idle' }
   | { kind: 'submitting' }
-  | { kind: 'success' }
-  | { kind: 'not-configured' }
+  | { kind: 'success'; submitted: EnquiryPayload }
+  | { kind: 'not-configured'; copied: boolean }
   | { kind: 'error'; message: string };
 
 const EMPTY: Values = { fullName: '', email: '', company: '', service: '', details: '' };
@@ -40,9 +41,6 @@ function validate(v: Values): Errors {
   return e;
 }
 
-const newKey = () =>
-  typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
 export function ContactForm() {
   const uid = useId();
   const id = (f: string) => `${uid}-${f}`;
@@ -51,9 +49,7 @@ export function ContactForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
-  const [copied, setCopied] = useState(false);
-  const inFlight = useRef(false);
-  const keyRef = useRef(newKey());
+  const previous = useRef<EnquiryPayload | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -70,7 +66,16 @@ export function ContactForm() {
     }
   }, [params]);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useLayoutEffect(() => () => {
+    const active = abortRef.current;
+    abortRef.current = null;
+    active?.abort();
+  }, []);
+
+  // Focus the committed outcome, never a later render via a queued callback.
+  useLayoutEffect(() => {
+    if (status.kind !== 'idle' && status.kind !== 'submitting') statusRef.current?.focus();
+  }, [status.kind]);
 
   const set = (field: Field, value: string) => {
     setValues((v) => {
@@ -78,9 +83,7 @@ export function ContactForm() {
       if (touched[field]) setErrors(validate(next));
       return next;
     });
-    keyRef.current = newKey(); // new content → new idempotency key
     if (status.kind === 'not-configured' || status.kind === 'error') setStatus({ kind: 'idle' });
-    setCopied(false);
   };
 
   const blur = (field: Field) => {
@@ -90,7 +93,7 @@ export function ContactForm() {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (inFlight.current) return; // duplicate-submit guard
+    if (abortRef.current) return; // duplicate-submit guard
 
     const found = validate(values);
     setErrors(found);
@@ -103,10 +106,7 @@ export function ContactForm() {
     // Spam trap: humans never fill the hidden field. Do nothing (and never claim success).
     if (honeypot.current?.value) return;
 
-    inFlight.current = true;
-    setStatus({ kind: 'submitting' });
-    abortRef.current = new AbortController();
-    const payload: EnquiryPayload = {
+    const payload = prepareEnquiry({
       fullName: values.fullName.trim(),
       email: values.email.trim(),
       company: values.company.trim(),
@@ -114,28 +114,31 @@ export function ContactForm() {
       serviceLabel: serviceLabel(values.service),
       details: values.details.trim(),
       source: window.location.href,
-      idempotencyKey: keyRef.current,
-    };
+    }, previous.current);
+    previous.current = payload;
+    const active = new AbortController();
+    abortRef.current = active;
+    setStatus({ kind: 'submitting' });
     try {
-      await submitEnquiry(payload, { signal: abortRef.current.signal });
-      setStatus({ kind: 'success' });
+      await submitEnquiry(payload, { signal: active.signal });
+      if (abortRef.current === active) setStatus({ kind: 'success', submitted: payload });
     } catch (err) {
-      if ((err as Error).name === 'AbortError') return;
-      if (err instanceof EnquiryNotConfiguredError) setStatus({ kind: 'not-configured' });
+      if (abortRef.current !== active) return;
+      if (err instanceof EnquiryNotConfiguredError) setStatus({ kind: 'not-configured', copied: false });
       else setStatus({ kind: 'error', message: (err as Error).message });
     } finally {
-      inFlight.current = false;
-      requestAnimationFrame(() => statusRef.current?.focus());
+      if (abortRef.current === active) abortRef.current = null;
     }
   };
 
   const copy = async () => {
+    if (status.kind !== 'not-configured') return;
+    let copied = false;
     try {
       await navigator.clipboard.writeText(formatEnquiry({ ...values, serviceLabel: serviceLabel(values.service) }));
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
+      copied = true;
+    } catch { /* Leave "Copy enquiry" available if clipboard access fails. */ }
+    if (formRef.current) setStatus((current) => current === status ? { ...status, copied } : current);
   };
 
   const reset = () => {
@@ -143,7 +146,7 @@ export function ContactForm() {
     setErrors({});
     setTouched({});
     setStatus({ kind: 'idle' });
-    keyRef.current = newKey();
+    previous.current = null;
   };
 
   const err = (f: Field) => (touched[f] ? errors[f] : undefined);
@@ -158,7 +161,7 @@ export function ContactForm() {
         <span className={s.resultMark} aria-hidden="true" />
         <h3 className={s.resultTitle}>Enquiry sent.</h3>
         <p className={s.resultText}>
-          Thank you, {values.fullName.split(' ')[0]}. Your enquiry about {serviceLabel(values.service)} has been received.
+          Thank you, {status.submitted.fullName.split(/\s+/)[0]}. Your enquiry about {status.submitted.serviceLabel} has been received.
         </p>
         <Button variant="secondary" onClick={reset}>
           Send another enquiry
@@ -351,14 +354,14 @@ export function ContactForm() {
               you can copy them to keep a record.
             </p>
             <Button variant="link" arrow={false} onClick={copy}>
-              {copied ? 'Copied to clipboard' : 'Copy enquiry'}
+              {status.copied ? 'Copied to clipboard' : 'Copy enquiry'}
             </Button>
           </div>
         )}
         {status.kind === 'error' && (
           <div className={s.notice} data-result="error">
-            <p className={s.noticeTitle}>Your enquiry could not be sent.</p>
-            <p className={s.noticeText}>{status.message} Please check your connection and try again.</p>
+            <p className={s.noticeTitle}>We couldn’t confirm delivery.</p>
+            <p className={s.noticeText}>{status.message} Your details are still in the form if you want to retry.</p>
           </div>
         )}
       </div>

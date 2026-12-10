@@ -4,6 +4,7 @@ import { capabilities, capabilityAnchor, capabilityContactHref, type Capability 
 import { gsap } from '@/lib/motion/gsap';
 import { replayTrigger } from '@/lib/motion/reveals';
 import { useLenis } from '@/app/providers/SmoothScrollProvider';
+import { scrollToId } from '@/lib/scroll/scrollTo';
 import s from './Capabilities.module.css';
 
 /* --------------------------------------------------------------------------
@@ -29,14 +30,7 @@ export const activeStore = {
 export function useScrollToCapability() {
   const lenis = useLenis();
   return (c: Capability) => {
-    const el = document.getElementById(capabilityAnchor(c));
-    if (!el) return;
-    const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
-    const indexHeight = document.querySelector('[data-capability-index]')?.getBoundingClientRect().height ?? 0;
-    const offset = -(headerHeight + indexHeight);
-    if (lenis) lenis.scrollTo(el, { offset, duration: 1.4 });
-    else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: 'smooth' });
-    history.replaceState(null, '', `#${capabilityAnchor(c)}`);
+    scrollToId(capabilityAnchor(c), { lenis, focus: false });
   };
 }
 

@@ -20,6 +20,16 @@ function headerOffset() {
   return document.querySelector('header')?.getBoundingClientRect().height ?? 72;
 }
 
+/** An invalid percent escape is not a navigable section. */
+export function idFromHash(hash: string): string | null {
+  if (!hash.startsWith('#')) return null;
+  try {
+    return decodeURIComponent(hash.slice(1)) || null;
+  } catch {
+    return null;
+  }
+}
+
 /** Window scroll position for an element id, or null if it does not exist. */
 export function resolveTargetY(id: string): number | null {
   for (const resolve of resolvers) {
@@ -28,7 +38,10 @@ export function resolveTargetY(id: string): number | null {
   }
   const el = document.getElementById(id);
   if (!el) return null;
-  return el.getBoundingClientRect().top + window.scrollY - headerOffset();
+  // Only targets inside the homepage category list sit below a second
+  // sticky bar. Measure on every jump, including deep links after rotation.
+  const index = el.closest('[data-categories]')?.querySelector('[data-capability-index]');
+  return el.getBoundingClientRect().top + window.scrollY - headerOffset() - (index?.getBoundingClientRect().height ?? 0);
 }
 
 /** Scroll to an element id. Returns false if the target is not on this page. */
@@ -48,8 +61,10 @@ export function scrollToId(
   // may have grown since — e.g. right after a redirect from a short route).
   lenis?.resize();
   if (lenis) lenis.scrollTo(Math.max(0, y), { immediate: immediate || reduce, duration: 1.4 });
-  else window.scrollTo({ top: Math.max(0, y), behavior: immediate || reduce ? 'auto' : 'smooth' });
-  if (updateHash && window.location.hash !== `#${id}`) history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}#${id}`);
+  else window.scrollTo({ top: Math.max(0, y), behavior: immediate || reduce ? 'instant' : 'smooth' });
+  if (updateHash && idFromHash(window.location.hash) !== id) {
+    history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}#${encodeURIComponent(id)}`);
+  }
   // Move focus for keyboard and screen-reader users without a second jump
   const el = focus ? document.getElementById(id) : null;
   if (el) {

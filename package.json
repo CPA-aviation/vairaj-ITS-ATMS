@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "test": "node --test",
     "typecheck": "tsc -b --pretty",
     "check:seo": "node scripts/check-seo.mjs"
   },

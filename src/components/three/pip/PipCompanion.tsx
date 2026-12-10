@@ -533,13 +533,19 @@ export default function PipCompanion() {
     let surprise = 0;
     let lastZ = 0;
     let petting = 0;
-    let petAmt = 0;
     let blush = 0;
     let dizzy = 0;
     let yawn = 0;
     let taps: number[] = [];
     let lastTap = { t: -9, x: 0, y: 0 };
-    let grab: { onPip: boolean; pts: { x: number; y: number; t: number }[]; moved: number; t: number } | null = null;
+    let grab: {
+      pointerId: number;
+      onPip: boolean;
+      pts: { x: number; y: number; t: number }[];
+      moved: number;
+      petAmt: number;
+      t: number;
+    } | null = null;
     let ball: { m: THREE.Mesh; v: THREE.Vector3; life: number } | null = null;
     let kickCD = 0;
     let landDizzy = false;
@@ -606,15 +612,17 @@ export default function PipCompanion() {
     }
 
     const onDown = (e: PointerEvent) => {
+      if (grab || !visibleRef.current || document.hidden) return;
       toNdc(e.clientX, e.clientY);
       if (ray.ray.intersectPlane(lookPlane, hit)) target.copy(hit);
       pointerActive = 2.5;
       wake();
-      grab = { onPip: overPip(), pts: [{ x: e.clientX, y: e.clientY, t: performance.now() }], moved: 0, t: performance.now() };
+      const t = performance.now();
+      grab = { pointerId: e.pointerId, onPip: overPip(), pts: [{ x: e.clientX, y: e.clientY, t }], moved: 0, petAmt: 0, t };
     };
 
     const onWindowMove = (e: PointerEvent) => {
-      if (!visibleRef.current) return;
+      if (!visibleRef.current || document.hidden || (grab && grab.pointerId !== e.pointerId)) return;
       toNdc(e.clientX, e.clientY);
       if (ray.ray.intersectPlane(lookPlane, hit)) target.copy(hit);
       pointerActive = 2.5;
@@ -628,8 +636,8 @@ export default function PipCompanion() {
       grab.pts.push({ x: e.clientX, y: e.clientY, t: now });
       if (grab.pts.length > 8) grab.pts.shift();
       if (grab.onPip && sp < 900 && overPip()) {
-        petAmt += d;
-        if (petAmt > 150 && now - grab.t > 450) {
+        grab.petAmt += d;
+        if (grab.petAmt > 150 && now - grab.t > 450) {
           if (petting <= 0) setMood('pet');
           petting = 1.1;
         }
@@ -637,10 +645,9 @@ export default function PipCompanion() {
     };
 
     const onUp = (e: PointerEvent) => {
-      if (!grab) return;
+      if (!grab || grab.pointerId !== e.pointerId) return;
       const g = grab;
       grab = null;
-      petAmt = 0;
       const now = performance.now();
       const a = g.pts.find((p) => now - p.t < 110) || g.pts[0];
       const dtm = Math.max(16, now - a.t);
@@ -688,9 +695,15 @@ export default function PipCompanion() {
       }
     };
 
+    const cancelGrab = () => { grab = null; };
+    const onCancel = (e: PointerEvent) => {
+      if (grab?.pointerId === e.pointerId) cancelGrab();
+    };
     cv.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onWindowMove, { passive: true });
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('blur', cancelGrab);
 
     /* ---------- sizing ---------- */
     function size() {
@@ -983,6 +996,7 @@ export default function PipCompanion() {
 
     const syncLoop = () => {
       const shouldRun = visibleRef.current && !document.hidden;
+      if (!shouldRun) cancelGrab();
       if (shouldRun && !loopRunning) {
         loopRunning = true;
         clock.getDelta();
@@ -1006,6 +1020,8 @@ export default function PipCompanion() {
       cv.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onWindowMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('blur', cancelGrab);
       scene.traverse((obj) => {
         if ((obj as THREE.Mesh).geometry) (obj as THREE.Mesh).geometry.dispose();
         const mat = (obj as THREE.Mesh).material;
