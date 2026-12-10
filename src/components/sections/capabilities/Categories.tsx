@@ -2,7 +2,7 @@ import { useEffect, useRef, type ComponentType } from 'react';
 import { Container } from '@/components/layout/Container';
 import { Figure } from '@/components/ui/Figure';
 import { capabilityAnchor, type Capability, type CapabilityId } from '@/config/capabilities';
-import { gsap, useGSAP } from '@/lib/motion/gsap';
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/motion/gsap';
 import { canUseRichPointer } from '@/lib/motion/capabilities';
 import { media } from '@/design-system/tokens';
 import { CapabilityHead, rollNumbers, ServiceList } from './parts';
@@ -189,12 +189,26 @@ function Ai({ c }: CatProps) {
    ========================================================================== */
 function Cloud({ c }: CatProps) {
   const ref = useRef<HTMLElement>(null);
-  useCategoryMotion(ref, (q, el) => {
+  useCategoryMotion(ref, (q) => {
     gsap.fromTo(q('[data-cap-word]'), { xPercent: 110 }, { xPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.06, scrollTrigger: once(q('[data-cloud-panel]')[0], 'top 80%') });
     gsap.fromTo(q('[data-cloud-panel]'), { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: once(q('[data-cloud-panel]')[0], 'top 85%') });
     const track = q('[data-track]')[0];
-    if (track) {
-      gsap.fromTo(track, { xPercent: 4 }, { xPercent: -38, ease: 'none', scrollTrigger: { trigger: el, start: 'center bottom', end: 'bottom top', scrub: true } });
+    const wrap = track?.parentElement;
+    if (track && wrap) {
+      gsap.fromTo(
+        track,
+        { x: 0 },
+        {
+          x: () => -Math.max(0, track.scrollWidth - wrap.clientWidth),
+          ease: 'none',
+          scrollTrigger: { trigger: wrap, start: 'top 92%', end: 'top 15%', scrub: true, invalidateOnRefresh: true },
+        },
+      );
+      let alive = true;
+      document.fonts?.ready.then(() => alive && ScrollTrigger.refresh());
+      return () => {
+        alive = false;
+      };
     }
   });
 
@@ -222,10 +236,10 @@ function Cloud({ c }: CatProps) {
       {/* Horizontal service track (laptop and up); a list on smaller screens */}
       <div className={s.trackWrap} aria-hidden="true">
         <div className={s.track} data-track>
-          {[...c.services, ...c.services].map((name, i) => (
-            <span key={i} className={s.trackItem}>
+          {c.services.map((name, i) => (
+            <span key={name} className={s.trackItem}>
               <span className={s.trackIndex}>
-                {c.index}.{(i % c.services.length) + 1}
+                {c.index}.{i + 1}
               </span>
               {name}
             </span>

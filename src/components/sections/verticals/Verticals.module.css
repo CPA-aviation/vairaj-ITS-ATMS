@@ -35,6 +35,17 @@
   }
 }
 
+.eyebrowMask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+}
+
+.eyebrowInner {
+  display: inline-block;
+  will-change: transform;
+}
+
 .eyebrowIndex {
   color: var(--ignition-ink);
 }

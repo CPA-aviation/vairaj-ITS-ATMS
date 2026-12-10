@@ -121,7 +121,7 @@ export function CapabilityHead({
       <NumberRoll value={c.index} className={numberClassName} />
       <span className={`${s.headLabel} t-label`} data-cap-label>
         <span className={s.headDot} aria-hidden="true" />
-        Capability {c.index} / 08
+        Capability
       </span>
       <h3 id={`${capabilityAnchor(c)}-title`} className={[s.title, titleClassName].filter(Boolean).join(' ')}>
         <MaskedWords text={c.title} />

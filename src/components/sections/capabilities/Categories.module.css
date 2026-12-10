@@ -234,8 +234,9 @@
 
 .track {
   display: flex;
+  width: max-content;
   gap: clamp(2rem, 1rem + 3vw, 5rem);
-  padding-block: var(--space-8);
+  padding: var(--space-8) var(--page-margin);
   white-space: nowrap;
   will-change: transform;
 }
@@ -257,6 +258,11 @@
   color: var(--text-tertiary);
 }
 
+.trackItem:last-child::after {
+  content: none;
+  margin-left: 0;
+}
+
 .trackIndex {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
@@ -276,7 +282,7 @@
 }
 
 .security {
-  background-color: #e6edf6;
+  background-color: var(--color-bone);
 }
 
 .secGrid {
@@ -307,7 +313,7 @@
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #e6edf6;
+  background: var(--color-bone);
 }
 
 .secVideoWrap::after {
@@ -316,8 +322,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, #e6edf6 0%, transparent 10%, transparent 86%, #e6edf6 100%),
-    linear-gradient(180deg, #e6edf6 0%, transparent 10%, transparent 88%, #e6edf6 100%);
+    linear-gradient(90deg, var(--color-bone) 0%, transparent 18%, transparent 80%, var(--color-bone) 100%),
+    linear-gradient(180deg, var(--color-bone) 0%, transparent 16%, transparent 82%, var(--color-bone) 100%);
 }
 
 .secVideo {
@@ -328,7 +334,8 @@
   height: calc(100% + 4px);
   object-fit: cover;
   object-position: 50% 50%;
-  filter: brightness(1.006) saturate(0.965);
+  filter: brightness(1.09) saturate(0.82);
+  mix-blend-mode: multiply;
   transform: scale(1.002);
   pointer-events: none;
   user-select: none;
@@ -338,7 +345,7 @@
 .secTint {
   position: absolute;
   inset: 0;
-  background: rgb(255 249 240 / 0.05);
+  background: rgb(236 232 225 / 0.08);
   pointer-events: none;
 }
 

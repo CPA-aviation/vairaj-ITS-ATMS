@@ -75,6 +75,8 @@ function StackMark() {
 
 export function SiteFooter() {
   const root = useRef<HTMLElement>(null);
+  const wordWrapRef = useRef<HTMLDivElement>(null);
+  const sparkCanvasRef = useRef<HTMLCanvasElement>(null);
   const year = new Date().getFullYear();
   const lenis = useLenis();
   const { pathname } = useLocation();
@@ -124,6 +126,247 @@ export function SiteFooter() {
   useEffect(() => {
     window.dispatchEvent(new Event('scroll'));
   }, [pathname]);
+
+  // Liquid spark lighting effect on footer company wordmark when hovered
+  useEffect(() => {
+    const wrap = wordWrapRef.current;
+    const cv = sparkCanvasRef.current;
+    if (!wrap || !cv) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+
+    const motionQuery = window.matchMedia(media.reducedMotion);
+    type Spark = {
+      x: number;
+      y: number;
+      px: number;
+      py: number;
+      vx: number;
+      vy: number;
+      life: number;
+      decay: number;
+      size: number;
+      kind: 0 | 1 | 2;
+    };
+    const sparks: Spark[] = [];
+    let w = 1;
+    let h = 1;
+    let dpr = 1;
+    let raf = 0;
+    let prev = 0;
+    let curX = 0;
+    let curY = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let curOn = 0;
+    let targetOn = 0;
+    let lastMoveX = 0;
+    let lastMoveY = 0;
+    let hasLast = false;
+    let ang = 0;
+    let emitAcc = 0;
+
+    const resize = () => {
+      const rect = wrap.getBoundingClientRect();
+      w = Math.max(1, rect.width);
+      h = Math.max(1, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      if (!hasLast) {
+        curX = targetX = w * 0.5;
+        curY = targetY = h * 0.5;
+      }
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(wrap);
+
+    const spawn = (x: number, y: number, vx: number, vy: number, count: number) => {
+      if (motionQuery.matches) return;
+      for (let i = 0; i < count; i++) {
+        if (sparks.length >= 90) sparks.shift();
+        const a = Math.random() * Math.PI * 2;
+        const kick = 22 + Math.random() * 68;
+        const sx = x + (Math.random() - 0.5) * 14;
+        const sy = y + (Math.random() - 0.5) * 10;
+        const r = Math.random();
+        sparks.push({
+          x: sx,
+          y: sy,
+          px: sx,
+          py: sy,
+          vx: vx * 0.28 + Math.cos(a) * kick,
+          vy: vy * 0.28 + Math.sin(a) * kick - (14 + Math.random() * 24),
+          life: 1,
+          decay: 1.15 + Math.random() * 1.1,
+          size: 1.1 + Math.random() * 2.2,
+          kind: r < 0.25 ? 0 : r < 0.65 ? 1 : 2,
+        });
+      }
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
+      prev = now;
+
+      const follow = 1 - Math.pow(0.0008, dt);
+      curX += (targetX - curX) * follow;
+      curY += (targetY - curY) * follow;
+      curOn += (targetOn - curOn) * (1 - Math.pow(0.002, dt));
+      ang *= Math.pow(0.08, dt);
+
+      wrap.style.setProperty('--mx', `${curX.toFixed(1)}px`);
+      wrap.style.setProperty('--my', `${curY.toFixed(1)}px`);
+      wrap.style.setProperty('--spark-on', curOn.toFixed(3));
+      wrap.style.setProperty('--spark-ang', `${ang.toFixed(2)}deg`);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      if (!motionQuery.matches) {
+        if (targetOn > 0.5) {
+          emitAcc += dt;
+          if (emitAcc > 0.055) {
+            emitAcc = 0;
+            spawn(curX, curY, 0, 0, 1);
+          }
+        }
+
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        const drag = Math.pow(0.16, dt);
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.px = sp.x;
+          sp.py = sp.y;
+          sp.vx *= drag;
+          sp.vy = sp.vy * drag - 18 * dt;
+          // Subtle liquid curl
+          sp.vx += Math.sin(sp.y * 0.07 + now * 0.006) * 28 * dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.life -= sp.decay * dt;
+          if (sp.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+
+          const a = Math.min(1, sp.life * 1.25);
+          const color =
+            sp.kind === 0
+              ? `rgba(255, 246, 232, ${a})`
+              : sp.kind === 1
+                ? `rgba(255, 168, 96, ${a * 0.9})`
+                : `rgba(255, 90, 31, ${a * 0.85})`;
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = sp.size * (0.55 + sp.life * 0.55);
+          ctx.beginPath();
+          ctx.moveTo(sp.px, sp.py);
+          ctx.lineTo(sp.x, sp.y);
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size * 0.75 * sp.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle liquid spark arcs between nearby bright particles
+        for (let i = 0; i < sparks.length; i++) {
+          const a = sparks[i];
+          if (a.life < 0.35) continue;
+          for (let j = i + 1; j < Math.min(sparks.length, i + 5); j++) {
+            const b = sparks[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dd = dx * dx + dy * dy;
+            if (dd < 1225 && dd > 16) {
+              const alpha = (1 - dd / 1225) * Math.min(a.life, b.life) * 0.42;
+              ctx.strokeStyle = `rgba(255, 130, 58, ${alpha})`;
+              ctx.lineWidth = 0.85;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.quadraticCurveTo((a.x + b.x) * 0.5 + dy * 0.14, (a.y + b.y) * 0.5 - dx * 0.14, b.x, b.y);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      if (targetOn > 0.01 || curOn > 0.01 || sparks.length > 0) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        wrap.style.setProperty('--spark-on', '0');
+        raf = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (!raf) {
+        prev = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const toLocal = (e: PointerEvent): [number, number] => {
+      const rect = wrap.getBoundingClientRect();
+      return [e.clientX - rect.left, e.clientY - rect.top];
+    };
+
+    const onEnter = (e: PointerEvent) => {
+      const [lx, ly] = toLocal(e);
+      curX = targetX = lastMoveX = lx;
+      curY = targetY = lastMoveY = ly;
+      hasLast = true;
+      targetOn = 1;
+      spawn(lx, ly, 0, -25, 6);
+      startLoop();
+    };
+
+    const onMove = (e: PointerEvent) => {
+      const [lx, ly] = toLocal(e);
+      targetX = lx;
+      targetY = ly;
+      targetOn = 1;
+      if (hasLast) {
+        const dx = lx - lastMoveX;
+        const dy = ly - lastMoveY;
+        const dist = Math.hypot(dx, dy);
+        ang = Math.max(-28, Math.min(28, dx * 0.65));
+        if (dist > 3) {
+          spawn(lx, ly, dx * 12, dy * 12, Math.min(5, 1 + Math.floor(dist / 12)));
+        }
+      }
+      lastMoveX = lx;
+      lastMoveY = ly;
+      hasLast = true;
+      startLoop();
+    };
+
+    const onLeave = () => {
+      targetOn = 0;
+      hasLast = false;
+      startLoop();
+    };
+
+    wrap.addEventListener('pointerenter', onEnter);
+    wrap.addEventListener('pointermove', onMove);
+    wrap.addEventListener('pointerleave', onLeave);
+    wrap.addEventListener('pointercancel', onLeave);
+
+    return () => {
+      ro.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+      wrap.removeEventListener('pointerenter', onEnter);
+      wrap.removeEventListener('pointermove', onMove);
+      wrap.removeEventListener('pointerleave', onLeave);
+      wrap.removeEventListener('pointercancel', onLeave);
+    };
+  }, []);
 
   const toTop = () => {
     if (lenis) lenis.scrollTo(0, { duration: 1.6 });
@@ -200,10 +443,14 @@ export function SiteFooter() {
 
         <div className={s.rule} data-f-rule aria-hidden="true" />
 
-        <div className={s.wordWrap} aria-hidden="true">
+        <div ref={wordWrapRef} className={s.wordWrap} aria-hidden="true">
           <span className={s.word} data-f-word>
-            {site.name}
+            <span className={s.wordBase}>{site.name}</span>
+            <span className={s.wordSpark} aria-hidden="true">
+              {site.name}
+            </span>
           </span>
+          <canvas ref={sparkCanvasRef} className={s.sparkCanvas} aria-hidden="true" />
         </div>
 
         <div className={s.rule} data-f-rule aria-hidden="true" />

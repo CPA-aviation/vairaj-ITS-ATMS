@@ -41,7 +41,7 @@ function PanelHead({ v, className }: { v: Vertical; className?: string }) {
       </span>
       <span className={`t-label ${s.headLabel}`} data-label>
         <span className={s.headDot} aria-hidden="true" />
-        Vertical {v.letter} / D
+        Vertical
       </span>
       <h3 className={s.title} id={`${verticalAnchor(v)}-title`}>
         <Words text={v.title} />
@@ -116,18 +116,43 @@ export function Verticals() {
             { clipPath: 'inset(0% 100% 0% 0%)' },
             { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.out', clearProps: 'clipPath', scrollTrigger: { trigger: section, start: 'top 90%', once: true } },
           );
-          // "Beyond Technology." travels in from the right; "Enabling Business." rises
-          gsap.fromTo(q('[data-beyond] [data-word]'), { xPercent: 120 }, { xPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, scrollTrigger: { trigger: intro, start: 'top 82%', once: true } });
-          gsap.fromTo(q('[data-enabling] [data-word]'), { yPercent: 115 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, delay: 0.25, scrollTrigger: { trigger: intro, start: 'top 82%', once: true } });
+          // Eyebrow, headline reveal + gentle opposing scroll drift, and word-by-word support light-up
+          gsap.fromTo(
+            q('[data-v-eyebrow]'),
+            { yPercent: 115 },
+            { yPercent: 0, duration: 1, ease: 'expo.out', clearProps: 'transform', scrollTrigger: { trigger: intro, start: 'top 88%', once: true } },
+          );
+          gsap.fromTo(
+            q('[data-beyond] [data-word]'),
+            { xPercent: 120 },
+            { xPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, clearProps: 'transform', scrollTrigger: { trigger: intro, start: 'top 85%', once: true } },
+          );
+          gsap.fromTo(
+            q('[data-enabling] [data-word]'),
+            { yPercent: 115 },
+            { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, delay: 0.2, clearProps: 'transform', scrollTrigger: { trigger: intro, start: 'top 85%', once: true } },
+          );
+          const vDrift = { trigger: intro, start: 'top 70%', end: 'bottom 20%', scrub: 0.6 };
+          gsap.fromTo(q('[data-beyond]'), { xPercent: 0 }, { xPercent: pinned ? -3.5 : -2, ease: 'none', scrollTrigger: vDrift });
+          gsap.fromTo(q('[data-enabling]'), { xPercent: 0 }, { xPercent: pinned ? 4.5 : 2.5, ease: 'none', scrollTrigger: vDrift });
           SplitText.create(q('[data-v-support]')[0], {
-            type: 'lines',
+            type: 'words',
             // Line/word wrappers keep the text readable as-is; 'auto' would put an
             // aria-label on a <p> (prohibited) and hide the real text from screen readers.
             aria: 'none',
-            mask: 'lines',
             autoSplit: true,
             onSplit: (self) =>
-              gsap.from(self.lines, { yPercent: 105, duration: 1.1, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: self.lines[0], start: 'top 90%', once: true } }),
+              gsap.fromTo(
+                self.words,
+                { opacity: 0.22, y: 10 },
+                {
+                  opacity: 1,
+                  y: 0,
+                  ease: 'none',
+                  stagger: 0.08,
+                  scrollTrigger: { trigger: self.words[0], start: 'top 88%', end: 'top 56%', scrub: true },
+                },
+              ),
           });
 
           /* ---- Horizontal track (desktop) ---- */
@@ -258,7 +283,11 @@ export function Verticals() {
       <div className={s.intro} data-surface="bone" data-v-intro>
         <Container className={s.introGrid}>
           <p className={`t-label ${s.eyebrow}`}>
-            <span className={s.eyebrowIndex}>03</span> Business Verticals
+            <span className={s.eyebrowMask}>
+              <span className={s.eyebrowInner} data-v-eyebrow>
+                <span className={s.eyebrowIndex}>03</span> Business Verticals
+              </span>
+            </span>
           </p>
           <h2 id="verticals-title" className={s.introTitle}>
             <span className={s.introLine} data-beyond>

@@ -180,9 +180,7 @@ export default function IndustriesPage() {
           </div>
 
           <aside className={s.detail} data-surface="graphite" aria-live="polite" aria-label="Selected sector">
-            <p className="t-label u-text-tertiary">
-              Selected sector · {current.index} / {String(industries.length).padStart(2, '0')}
-            </p>
+            <p className="t-label u-text-tertiary">Selected sector</p>
             <h3 className={s.detailTitle} key={current.id}>
               {current.name}
             </h3>
