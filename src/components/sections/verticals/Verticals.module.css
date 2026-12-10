@@ -1,0 +1,678 @@
+/* ==========================================================================
+   BUSINESS VERTICALS — intro + four panels.
+   Horizontal pinned track when: ≥1024px wide, ≥600px tall, motion allowed
+   (mirrors the JS condition). Otherwise panels stack vertically.
+   ========================================================================== */
+
+.verticals {
+  position: relative;
+  background: var(--color-graphite);
+  overflow-x: clip;
+}
+
+/* --- Intro --------------------------------------------------------------- */
+.intro {
+  padding-block: var(--section-m) var(--section-s);
+}
+
+.introGrid {
+  display: grid;
+  gap: var(--space-10) var(--grid-gutter);
+}
+
+@media (min-width: 1024px) {
+  .introGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .eyebrow,
+  .introTitle {
+    grid-column: 1 / -1;
+  }
+
+  .introSupport {
+    grid-column: 7 / span 6;
+  }
+}
+
+.eyebrowIndex {
+  color: var(--ignition-ink);
+}
+
+.introTitle {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-display-xl);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.introLine {
+  display: block;
+}
+
+.introLineB {
+  padding-left: clamp(0rem, -2rem + 12vw, 14rem);
+}
+
+.introLineB .wInner:last-child {
+  color: var(--text-primary);
+}
+
+.introSupport {
+  max-width: 34ch;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-size: var(--fs-h4);
+  line-height: 1.35;
+  letter-spacing: var(--ls-h3);
+  color: var(--text-secondary);
+}
+
+.wMask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.04em 0.04em 0.12em;
+  margin: -0.04em -0.04em -0.12em;
+}
+
+.wInner {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* --- Track ---------------------------------------------------------------- */
+.pinWrap {
+  position: relative;
+}
+
+.track {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel {
+  position: relative;
+  padding-block: clamp(4.5rem, 2rem + 7vw, 9rem);
+  overflow: clip;
+}
+
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .pinWrap {
+    height: 100svh;
+    overflow: clip; /* clip, not hidden: focus must not scroll the track sideways */
+  }
+
+  .track {
+    flex-direction: row;
+    width: max-content;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .panel {
+    flex: none;
+    width: 100vw;
+    height: 100%;
+    padding-block: calc(var(--header-height) + 2.5rem) 5.5rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .panel > :global(.l-container) {
+    width: 100%;
+  }
+}
+
+/* --- Shared panel parts ---------------------------------------------------- */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.letter {
+  display: block;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--fw-light);
+  font-size: clamp(5rem, 3rem + 7vw, 10rem);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .letter {
+    font-size: min(10rem, 13vh);
+  }
+
+}
+
+.headLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-tertiary);
+}
+
+.headDot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-ignition);
+}
+
+.title {
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-h2);
+  line-height: 1.02;
+  letter-spacing: var(--ls-h2);
+}
+
+.rows {
+  display: grid;
+  column-gap: var(--grid-gutter);
+  margin-top: var(--space-8);
+}
+
+.row {
+  position: relative;
+  padding-block: var(--space-3);
+}
+
+.rowRule {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--line-default);
+}
+
+.rowMask {
+  display: block;
+  overflow: clip;
+}
+
+.rowInner {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  will-change: transform;
+}
+
+.rowIndex {
+  min-width: 3ch;
+  transition: color var(--dur-base) var(--ease-standard);
+}
+
+.row:hover .rowIndex {
+  color: var(--text-accent);
+}
+
+.rowName {
+  font-size: var(--fs-body);
+  color: var(--text-primary);
+}
+
+.discuss {
+  margin-top: var(--space-6);
+}
+
+.cap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-hairline);
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-graphite);
+}
+
+.depth {
+  position: absolute;
+  inset: 0 -8%;
+}
+
+.depth picture,
+.depth img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- A: text left, image + process flow right ---------------------------- */
+.gridA,
+.gridB,
+.gridD {
+  display: grid;
+  gap: var(--space-12) var(--grid-gutter);
+}
+
+@media (min-width: 1024px) {
+  .gridA,
+  .gridB,
+  .gridD {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+  }
+
+  .aText {
+    grid-column: 1 / span 5;
+  }
+
+  .aFigure {
+    grid-column: 7 / span 6;
+  }
+}
+
+.aFigure,
+.bFigure,
+.dFigure {
+  margin: 0;
+}
+
+.aFigure .media {
+  aspect-ratio: 3 / 2;
+}
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  /* Keep figure + flow within the pinned viewport height */
+  .aFigure {
+    width: min(100%, 46vh * 1.5);
+    justify-self: end;
+  }
+}
+
+.rowsTwoCol {
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 640px) {
+  .rowsTwoCol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.rowsTwoCol .row {
+  padding-block: var(--space-2);
+}
+
+.rowsTwoCol .rowName {
+  font-size: var(--fs-body-s);
+}
+
+.flowWrap {
+  margin-top: var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: var(--border-hairline);
+}
+
+.flow {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.flowLane {
+  fill: none;
+  stroke: var(--color-bone);
+  stroke-opacity: 0.25;
+  stroke-width: 1;
+}
+
+.flowPacket {
+  fill: none;
+  stroke: var(--color-ignition);
+  stroke-width: 3;
+  stroke-dasharray: 0.05 2;
+  stroke-dashoffset: 0.05;
+}
+
+.flowStage {
+  cursor: default;
+  transition: opacity var(--dur-base);
+}
+
+.flowStage rect {
+  fill: var(--color-graphite);
+  stroke: var(--color-bone);
+  stroke-opacity: 0.45;
+  transition: stroke var(--dur-base), stroke-opacity var(--dur-base);
+}
+
+.flowHover .flowStage:not(.flowStageOn) {
+  opacity: 0.4;
+}
+
+.flowStageOn rect {
+  stroke: var(--color-ignition);
+  stroke-opacity: 1;
+}
+
+.flowIndex {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--color-ignition);
+}
+
+.flowLabel {
+  font-family: var(--font-display);
+  font-size: 20px;
+  fill: var(--color-bone);
+}
+
+/* ---- B: tall image left with network, editorial list right -------------- */
+@media (min-width: 1024px) {
+  .bFigure {
+    grid-column: 1 / span 4;
+  }
+
+  .bText {
+    grid-column: 6 / span 7;
+  }
+}
+
+.bFigure .media {
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .bFigure {
+    max-width: 26rem;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  .bFigure .media {
+    max-height: 62vh;
+  }
+}
+
+.people {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.peopleLink {
+  fill: none;
+  stroke: var(--color-bone);
+  stroke-opacity: 0.4;
+  stroke-width: 1;
+  transition: stroke var(--dur-base), stroke-opacity var(--dur-base);
+}
+
+.peopleLinkOn {
+  stroke: var(--color-ignition);
+  stroke-opacity: 1;
+}
+
+.peopleNode {
+  fill: var(--color-bone);
+  transition: fill var(--dur-base);
+}
+
+.peopleNodeOn {
+  fill: var(--color-ignition);
+}
+
+.rowsEditorial .rowName {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-size: var(--fs-h4);
+  letter-spacing: var(--ls-h3);
+}
+
+.rowsEditorial .row {
+  padding-block: var(--space-3);
+}
+
+.rowsEditorial .rowInner::after {
+  content: "→";
+  margin-left: auto;
+  color: var(--ignition-ink);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity var(--dur-base), transform var(--dur-base) var(--ease-out-quart);
+}
+
+.rowsEditorial .row:hover .rowInner::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- C: full-bleed workstation, text over a graphite scrim -------------- */
+.panelC {
+  min-height: 80svh;
+  display: flex;
+  align-items: flex-end;
+}
+
+.cBackdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-graphite);
+}
+
+.cTilt {
+  position: absolute;
+  inset: -3%;
+}
+
+.cBackdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(23 24 27 / 0.96) 0%, rgb(23 24 27 / 0.7) 40%, rgb(23 24 27 / 0.15) 75%),
+    linear-gradient(90deg, rgb(23 24 27 / 0.7) 0%, rgb(23 24 27 / 0) 55%);
+  pointer-events: none;
+}
+
+.gridC {
+  position: relative;
+  display: grid;
+  gap: var(--space-10) var(--grid-gutter);
+  align-items: end;
+}
+
+@media (min-width: 1024px) {
+  .gridC {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .cText {
+    grid-column: 1 / span 5;
+  }
+
+  .rowsGrid {
+    grid-column: 7 / span 6;
+  }
+}
+
+.rowsGrid {
+  margin-top: 0;
+}
+
+@media (min-width: 640px) {
+  .rowsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- D: instrument panel left, research tracks right --------------------- */
+@media (min-width: 1024px) {
+  .dFigure {
+    grid-column: 1 / span 7;
+  }
+
+  .dText {
+    grid-column: 9 / span 4;
+  }
+}
+
+.dPanel {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: var(--border-hairline);
+}
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  .dPanel {
+    max-height: 56vh;
+    width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .dPanel {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+.research {
+  position: absolute;
+  inset: 0;
+}
+
+.researchCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.researchBar {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label-s);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--color-bone);
+  background: rgb(23 24 27 / 0.8);
+  border-top: 1px solid rgb(236 232 225 / 0.1);
+}
+
+.researchTag::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--space-2);
+  background: var(--color-ignition);
+}
+
+.researchReadout {
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  color: rgb(236 232 225 / 0.7);
+}
+
+@media (max-width: 639px) {
+  .researchReadout {
+    display: none;
+  }
+}
+
+.rowsTracks .rowName {
+  font-family: var(--font-mono);
+  font-size: var(--fs-body-s);
+  letter-spacing: 0.02em;
+}
+
+/* --- Progress bar (pinned layout only) — its own graphite strip so it
+   reads over both graphite and bone panels ----------------------------------- */
+.progress {
+  display: none;
+}
+
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .progress {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 3;
+    display: block;
+    padding: 0 var(--page-margin) var(--space-3);
+    background: rgb(23 24 27 / 0.94);
+    color: var(--color-bone);
+  }
+}
+
+.progressTrack {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: rgb(236 232 225 / 0.16);
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ignition);
+  transform-origin: 0% 50%;
+}
+
+.progressList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.progressItem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--bone-subtle);
+  transition: color var(--dur-base);
+}
+
+.progressItem:hover {
+  color: var(--color-bone);
+}
+
+.progressItem[data-active="true"] {
+  color: var(--color-ignition);
+}
+
+.progressLetter {
+  font-weight: var(--fw-medium);
+}
+
+/* --- Pinned layout density (must follow the base rules above) ------------- */
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .rowsEditorial .row {
+    padding-block: clamp(0.25rem, 1.1vh, 0.75rem);
+  }
+
+  .rowsEditorial {
+    margin-top: clamp(1rem, 3vh, 2rem);
+  }
+}
+
+/* Stacked layout: the C text sits over the image, so the scrim covers it evenly */
+@media (max-width: 1023px) {
+  .cBackdrop::after {
+    background: linear-gradient(0deg, rgb(23 24 27 / 0.94) 0%, rgb(23 24 27 / 0.82) 60%, rgb(23 24 27 / 0.7) 100%);
+  }
+}

@@ -1,0 +1,532 @@
+/* ==========================================================================
+   COMPANY INTRODUCTION — bone sheet over graphite, pinned statement,
+   asymmetric editorial composition, connector into the next section.
+   ========================================================================== */
+
+.intro {
+  position: relative;
+  background-color: var(--color-graphite);
+}
+
+.sheet {
+  position: relative;
+  padding-bottom: var(--section-s);
+  will-change: clip-path;
+}
+
+/* --- Section rail -------------------------------------------------------- */
+.rail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--page-margin);
+  display: none;
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .rail {
+    display: block;
+  }
+}
+
+.railInner {
+  position: sticky;
+  top: 50vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  transform: translateY(-50%);
+}
+
+.railTrack {
+  position: relative;
+  width: 1px;
+  height: 5rem;
+  background: var(--line-default);
+  overflow: hidden;
+}
+
+.railFill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ignition);
+  transform-origin: top;
+}
+
+.railLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label-s);
+  letter-spacing: var(--ls-label-wide);
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  color: var(--text-tertiary);
+}
+
+/* --- Statement ----------------------------------------------------------- */
+.statement {
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding-block: calc(var(--header-height) + var(--space-12)) var(--space-16);
+}
+
+@media (min-width: 1024px) {
+  .statement {
+    padding-block: var(--header-height) 0;
+  }
+}
+
+.statementInner {
+  width: 100%;
+}
+
+.meta {
+  display: flex;
+  gap: var(--space-4);
+  align-items: baseline;
+  margin-bottom: clamp(2rem, 1rem + 3vw, 4rem);
+  padding-top: var(--space-4);
+  border-top: var(--border-default);
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 0.2rem + 1.6vw, 2rem);
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--fw-regular);
+  color: var(--text-primary);
+}
+
+.s1,
+.s2 {
+  display: block;
+  transform-origin: 0% 50%;
+}
+
+.s1 {
+  /* 38 → 104px */
+  font-size: clamp(2.375rem, 1.3rem + 4.6vw, 6.5rem);
+  line-height: 0.98;
+  letter-spacing: var(--ls-h1);
+}
+
+.s2 {
+  /* Oversized: 56 → 168px (capped so "make possible." always fits) */
+  font-size: clamp(3.5rem, 1.654rem + 8.205vw, 10.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.042em;
+}
+
+/* Desktop-only controlled breaks */
+.brk {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .brk {
+    display: inline;
+  }
+}
+
+.word {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+}
+
+.mask {
+  position: relative;
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.06em 0.06em 0.14em;
+  margin: -0.06em -0.06em -0.14em;
+}
+
+.wordInner,
+.char {
+  display: inline-block;
+  will-change: transform;
+}
+
+.editorial {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: var(--fw-light);
+  font-stretch: normal;
+  font-size: 1.08em;
+  letter-spacing: -0.02em;
+}
+
+/* Ignition marker behind the highlighted words. Text stays graphite on the
+   orange fill (5.7:1) — pure Ignition as text on bone would fail contrast. */
+.marked {
+  color: var(--color-graphite);
+}
+
+.markBg {
+  position: absolute;
+  inset: 0.12em -0.08em 0.02em -0.08em;
+  background: var(--color-ignition);
+  transform-origin: 0% 50%;
+}
+
+/* --- Body ---------------------------------------------------------------- */
+.body {
+  position: relative;
+}
+
+.copyGrid {
+  display: grid;
+  gap: var(--space-12) var(--grid-gutter);
+  padding-block: var(--section-s) var(--section-m);
+}
+
+@media (min-width: 1024px) {
+  .copyGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.supporting {
+  max-width: 34ch;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-size: var(--fs-h3);
+  line-height: 1.25;
+  letter-spacing: var(--ls-h3);
+  color: var(--text-primary);
+}
+
+@media (min-width: 1024px) {
+  .supporting {
+    grid-column: 6 / span 7;
+    grid-row: 1;
+  }
+}
+
+.splitLine {
+  will-change: transform;
+}
+
+.disciplines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .disciplines {
+    max-width: 30rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .disciplines {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+    margin-top: clamp(8rem, 4rem + 8vw, 14rem);
+  }
+}
+
+.maskBlock {
+  display: block;
+  overflow: clip;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.listItem {
+  position: relative;
+  padding-block: var(--space-3);
+}
+
+.rule {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--line-default);
+  transform-origin: 0% 50%;
+}
+
+.itemMask {
+  display: block;
+  overflow: clip;
+}
+
+.item {
+  display: flex;
+  gap: var(--space-4);
+  align-items: baseline;
+  font-size: var(--fs-body);
+  color: var(--text-primary);
+}
+
+.itemIndex {
+  min-width: 2ch;
+  transition: color var(--dur-base) var(--ease-standard);
+}
+
+.listItem:hover .itemIndex {
+  color: var(--ignition-ink);
+}
+
+/* --- Composition --------------------------------------------------------- */
+.composition {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  row-gap: var(--space-12);
+  align-items: start;
+}
+
+/* Mobile (4 columns) — terrain leads full width, aisle + network side by side */
+.figTerrain {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.figAisle {
+  grid-column: 1 / span 2;
+  grid-row: 2;
+}
+
+.figNetwork {
+  grid-column: 3 / span 2;
+  grid-row: 2;
+  margin-top: 40%;
+}
+
+.figSchematic {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 0;
+}
+
+.figPlanet {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  margin: 0;
+}
+
+/* Tablet (8 columns) */
+@media (min-width: 640px) {
+  .figAisle {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  .figNetwork {
+    grid-column: 6 / span 3;
+    grid-row: 1;
+    align-self: end;
+    margin-top: 0;
+    margin-bottom: -18%;
+    z-index: 2;
+  }
+
+  .figTerrain {
+    grid-column: 2 / span 7;
+    grid-row: 2;
+  }
+
+  .figSchematic {
+    grid-column: 1 / span 5;
+    grid-row: 3;
+  }
+
+  .figPlanet {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+}
+
+/* Desktop (12 columns) — asymmetric, layered */
+@media (min-width: 1024px) {
+  .composition {
+    row-gap: 0;
+  }
+
+  .figAisle {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  .figTerrain {
+    grid-column: 7 / span 6;
+    grid-row: 1;
+    margin-top: clamp(6rem, 2rem + 8vw, 12rem);
+  }
+
+  /* Layered: overlaps the lower edge of the aisle figure */
+  .figNetwork {
+    grid-column: 4 / span 3;
+    grid-row: 2;
+    align-self: start;
+    margin-top: calc(-1 * clamp(8rem, 2rem + 12vw, 16rem));
+    margin-bottom: 0;
+    z-index: 2;
+  }
+
+  .figPlanet {
+    grid-column: 1 / span 6;
+    grid-row: 3;
+    margin-top: clamp(3rem, 2vw, 5rem);
+  }
+
+  .figSchematic {
+    grid-column: 9 / span 4;
+    grid-row: 3;
+    margin-top: clamp(3rem, 2vw, 5rem);
+  }
+}
+
+/* Particle planet panel */
+.planetPanel {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: transparent;
+  overflow: visible;
+}
+
+.planetCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.planetCanvas:active {
+  cursor: grabbing;
+}
+
+/* Architecture panel (graphite card on bone) */
+.panel {
+  padding: var(--space-6) var(--space-5) var(--space-4);
+  background: var(--color-graphite);
+}
+
+.panelCaption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: var(--border-hairline);
+}
+
+.schematic {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sTier,
+.sModule,
+.sConduit {
+  fill: none;
+  stroke: var(--color-bone);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.sTier {
+  stroke-opacity: 0.45;
+}
+
+.sModule {
+  stroke-opacity: 0.3;
+}
+
+.sConduit {
+  stroke-opacity: 0.4;
+  stroke-dasharray: 3 3;
+}
+
+.sNode {
+  fill: var(--color-bone);
+}
+
+.sJunction {
+  fill: var(--color-ignition);
+}
+
+.sLabelMask {
+  overflow: clip;
+  height: 18px;
+}
+
+.sLabel {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 18px;
+  color: var(--color-bone);
+}
+
+.sLabelIndex {
+  color: var(--color-ignition);
+}
+
+/* --- Connector ----------------------------------------------------------- */
+.connector {
+  position: relative;
+  height: clamp(14rem, 8rem + 18vw, 22rem);
+  margin-top: var(--section-s);
+}
+
+.connectorSvg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.connectorPath {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.packet {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-ignition);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.next {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.nextIndex {
+  display: inline-block;
+}
+
+.nextTitle {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-size: var(--fs-h3);
+  letter-spacing: var(--ls-h3);
+  line-height: 1.1;
+}

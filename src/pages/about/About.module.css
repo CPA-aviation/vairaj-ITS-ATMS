@@ -1,0 +1,728 @@
+/* ==========================================================================
+   ABOUT — editorial hero · overview · pinned approach · capabilities split ·
+   principles · commitment
+   ========================================================================== */
+
+.page {
+  overflow-x: clip;
+}
+
+.sectionLabel {
+  color: var(--text-tertiary);
+}
+
+.num {
+  color: var(--text-accent);
+  margin-right: var(--space-2);
+}
+
+.h2 {
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  letter-spacing: var(--ls-h2);
+}
+
+.fill,
+.fill picture,
+.fill img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-hairline);
+}
+
+/* --- Hero ------------------------------------------------------------------ */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  padding-block: calc(var(--header-height) + var(--space-16)) var(--space-10);
+  display: flex;
+  align-items: stretch;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8) var(--grid-gutter);
+  align-content: space-between;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-tertiary);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-ignition);
+}
+
+.heroTitle {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--fw-regular);
+  /* 14vw keeps "Possibilities." on one line down to 320px screens */
+  font-size: min(var(--fs-display-xxl), 14vw);
+  line-height: 0.9;
+  letter-spacing: var(--ls-display);
+}
+
+.heroLine {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.06em;
+}
+
+.heroLine > span {
+  display: inline-block;
+}
+
+.heroLine2 {
+  padding-left: 0.9em;
+}
+
+.heroLine3 {
+  padding-left: 0.3em;
+}
+
+.accent {
+  color: var(--color-ignition);
+}
+
+.heroSupport {
+  max-width: 34ch;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  color: var(--text-secondary);
+}
+
+.heroFigure {
+  margin: 0;
+}
+
+.slit {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-graphite);
+}
+
+.slit picture,
+.slit img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroCaption {
+  display: block;
+  margin-top: var(--space-3);
+  color: var(--text-tertiary);
+}
+
+.chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  padding-top: var(--space-4);
+  border-top: var(--border-hairline);
+}
+
+.chapters a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: 44px;
+  align-items: center;
+  font-size: var(--fs-body-s);
+  color: var(--text-secondary);
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.chapters a:hover,
+.chapters a:focus-visible {
+  color: var(--text-primary);
+}
+
+@media (min-width: 640px) {
+  .heroFigure {
+    max-width: 22rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .heroGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto auto;
+  }
+
+  .eyebrow {
+    grid-column: 1 / span 8;
+  }
+
+  .heroTitle {
+    grid-column: 1 / span 9;
+    grid-row: 2;
+    align-self: center;
+    z-index: 1;
+  }
+
+  .heroSupport {
+    grid-column: 1 / span 5;
+    grid-row: 3;
+  }
+
+  .heroFigure {
+    grid-column: 10 / span 3;
+    grid-row: 1 / span 3;
+    align-self: center;
+    max-width: none;
+  }
+
+  .chapters {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --- Overview ------------------------------------------------------------- */
+.overview {
+  padding-block: var(--section-m);
+}
+
+.overviewGrid {
+  display: grid;
+  gap: var(--space-10) var(--grid-gutter);
+}
+
+.statement {
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-display-l);
+  line-height: 1;
+  letter-spacing: var(--ls-h1);
+}
+
+.overviewText {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 60ch;
+  font-size: var(--fs-body-l);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+}
+
+.pillars {
+  display: grid;
+  gap: var(--space-8) var(--grid-gutter);
+  margin-top: var(--space-6);
+}
+
+.pillar {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+}
+
+.pillarRule {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.pillarTitle {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-h3);
+}
+
+.pillarText {
+  max-width: 34ch;
+  color: var(--text-secondary);
+}
+
+.wideFigure {
+  margin: var(--space-10) 0 0;
+}
+
+.wideFrame {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  overflow: hidden;
+  background: var(--color-graphite);
+}
+
+.wideDrift {
+  position: absolute;
+  inset: -10% 0;
+}
+
+@media (max-width: 639px) {
+  .wideFrame {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (min-width: 768px) {
+  .pillars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .overviewGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .sectionLabel,
+  .statement,
+  .pillars,
+  .wideFigure {
+    grid-column: 1 / -1;
+  }
+
+  .overviewText {
+    grid-column: 7 / span 6;
+  }
+}
+
+/* --- Approach -------------------------------------------------------------- */
+.approach {
+  padding-block: var(--section-m);
+}
+
+.approachGrid {
+  display: grid;
+  gap: var(--space-12) var(--grid-gutter);
+  align-items: center;
+}
+
+.approachText {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.stages {
+  display: grid;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: var(--space-4);
+  padding-block: var(--space-5);
+  border-top: var(--border-hairline);
+}
+
+.stageTitle,
+.stageText {
+  transition: color var(--dur-base) var(--ease-standard);
+}
+
+.stageTitle {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-regular);
+}
+
+.stageText {
+  margin-top: var(--space-2);
+  max-width: 44ch;
+  color: var(--text-secondary);
+}
+
+.ringWrap {
+  position: relative;
+  width: min(100%, 30rem);
+  justify-self: center;
+  aspect-ratio: 1;
+}
+
+.ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ringTrack {
+  fill: none;
+  stroke: rgb(236 232 225 / 0.08);
+  stroke-width: 22;
+}
+
+.ringProgress {
+  fill: none;
+  stroke: rgb(255 90 31 / 0.25);
+  stroke-width: 22;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--color-bone);
+  stroke-opacity: 0.35;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  transition: stroke var(--dur-base), stroke-opacity var(--dur-base), stroke-width var(--dur-base);
+}
+
+.arcOn {
+  stroke: var(--color-ignition);
+  stroke-opacity: 1;
+  stroke-width: 4;
+}
+
+.arcLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--color-bone);
+  fill-opacity: 0.55;
+}
+
+.arcLabelOn {
+  fill: var(--color-ignition);
+  fill-opacity: 1;
+}
+
+.ringCenter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: var(--space-2);
+}
+
+.ringNum {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-size: clamp(3rem, 2rem + 4vw, 6rem);
+  line-height: 0.9;
+  font-weight: var(--fw-light);
+}
+
+.ringTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label-wide);
+  text-transform: uppercase;
+  color: var(--color-ignition);
+}
+
+@media (min-width: 1024px) {
+  .approachGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .approachText {
+    grid-column: 1 / span 6;
+  }
+
+  .ringWrap {
+    grid-column: 8 / span 5;
+  }
+}
+
+/* Pinned layout: the approach fills the viewport and the active stage leads */
+@media (min-width: 1024px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .approach {
+    min-height: 100svh;
+    padding-block: calc(var(--header-height) + var(--space-8)) var(--space-8);
+    display: flex;
+    align-items: center;
+  }
+
+  .approach > :global(.l-container) {
+    width: 100%;
+  }
+
+  .stage {
+    padding-block: var(--space-4);
+  }
+
+  /* Dim by colour, not opacity (reveal tweens own the opacity) */
+  /* Inactive stages stay readable (bone-subtle, 5.2:1 on graphite) */
+  .stage[data-active="false"] .stageTitle,
+  .stage[data-active="false"] .stageText,
+  .stage[data-active="false"] :global(.t-index) {
+    color: var(--bone-subtle);
+  }
+
+  .stage[data-active="true"] .t-index,
+  .stage[data-active="true"] :global(.t-index) {
+    color: var(--color-ignition);
+  }
+}
+
+@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+  .ringWrap {
+    display: none;
+  }
+}
+
+/* --- Capabilities split ----------------------------------------------------- */
+.caps {
+  padding-block: var(--section-m);
+}
+
+.capsHead {
+  display: grid;
+  gap: var(--space-6);
+  margin-bottom: var(--space-12);
+}
+
+.capsSplit {
+  display: grid;
+  gap: var(--space-16) var(--grid-gutter);
+}
+
+.capsCol {
+  display: flex;
+  flex-direction: column;
+}
+
+.capsFrame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-graphite);
+}
+
+.capsTag {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-graphite);
+  color: var(--color-bone);
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-size: var(--fs-h4);
+}
+
+.capsTag :global(.t-label-s) {
+  color: var(--color-ignition);
+}
+
+.capsList {
+  margin-top: var(--space-6);
+}
+
+.capsLink {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 48px;
+  padding-block: var(--space-2);
+  border-bottom: var(--border-hairline);
+  font-size: var(--fs-body-l);
+  color: var(--text-primary);
+  transition: padding var(--dur-base) var(--ease-out-quart), color var(--dur-fast);
+}
+
+.capsLink svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-accent);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity var(--dur-base), transform var(--dur-base) var(--ease-out-quart);
+}
+
+.capsLink:hover,
+.capsLink:focus-visible {
+  padding-left: var(--space-3);
+}
+
+.capsLink:hover svg,
+.capsLink:focus-visible svg {
+  opacity: 1;
+  transform: none;
+}
+
+.capsMore {
+  align-self: flex-start;
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-1);
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-size: var(--fs-h5);
+  border-bottom: 1px solid var(--color-ignition);
+}
+
+@media (min-width: 1024px) {
+  .capsSplit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .capsCol:last-child {
+    margin-top: var(--space-24);
+  }
+}
+
+/* --- Philosophy ------------------------------------------------------------- */
+.philosophy {
+  padding-block: var(--section-m);
+}
+
+.philoGrid {
+  display: grid;
+  gap: var(--space-12) var(--grid-gutter);
+}
+
+.philoHead {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+
+.principle {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(4.5rem, auto) 1fr;
+  gap: var(--space-2) var(--space-6);
+  padding-block: var(--space-8);
+  border-top: var(--border-hairline);
+}
+
+.principleNum {
+  grid-row: span 2;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--fw-light);
+  font-size: clamp(2.75rem, 2rem + 3vw, 5rem);
+  line-height: 0.85;
+  color: rgb(236 232 225 / 0.45); /* ≈3.9:1 — large display numerals */
+  transition: color var(--dur-base) var(--ease-standard);
+}
+
+.principleTitle {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-h3);
+  letter-spacing: var(--ls-h3);
+}
+
+.principleText {
+  max-width: 46ch;
+  color: var(--text-secondary);
+}
+
+.principleLine {
+  position: absolute;
+  inset: -1px 0 auto 0;
+  height: 1px;
+  background: var(--color-ignition);
+  transform: scaleX(0);
+  transform-origin: 0% 50%;
+  transition: transform var(--dur-slow) var(--ease-out-quart);
+}
+
+.principle:hover .principleNum {
+  color: var(--color-ignition);
+}
+
+.principle:hover .principleLine {
+  transform: scaleX(1);
+}
+
+@media (min-width: 1024px) {
+  .philoGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .philoHead {
+    grid-column: 1 / span 4;
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-8));
+    align-self: start;
+  }
+
+  .principles {
+    grid-column: 6 / span 7;
+  }
+}
+
+/* --- Commitment ---------------------------------------------------------------- */
+.commit {
+  padding-block: var(--section-m);
+}
+
+.commitGrid {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.commitText {
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-display-l);
+  line-height: 1.04;
+  letter-spacing: var(--ls-h1);
+}
+
+.promises {
+  display: grid;
+  gap: var(--space-4) var(--grid-gutter);
+  padding-top: var(--space-6);
+  border-top: var(--border-hairline);
+}
+
+.promises li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+}
+
+@media (min-width: 768px) {
+  .promises {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Image hover: a slow, slight push-in (fine pointers only) */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .capsFrame img,
+  .slit img {
+    transition: transform 1.2s var(--ease-out-quart);
+  }
+
+  .capsCol:hover .capsFrame img,
+  .heroFigure:hover .slit img {
+    transform: scale(1.04);
+  }
+}

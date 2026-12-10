@@ -1,0 +1,199 @@
+/* ==========================================================================
+   CONTACT PAGE — graphite page, bone form panel (reuses ContactForm)
+   ========================================================================== */
+
+.page {
+  overflow-x: clip;
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--color-ignition);
+}
+
+/* --- Hero ------------------------------------------------------------------- */
+.hero {
+  padding-top: calc(var(--header-height) + var(--space-16));
+  padding-bottom: var(--space-12);
+}
+
+.heroGrid {
+  display: grid;
+  gap: var(--space-6) var(--grid-gutter);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-tertiary);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-display-xl);
+  line-height: 0.94;
+  letter-spacing: var(--ls-display);
+}
+
+.mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.06em;
+}
+
+.mask > span {
+  display: inline-block;
+}
+
+.accent {
+  color: var(--color-ignition);
+}
+
+.rule {
+  display: block;
+  height: 2px;
+  background: var(--color-ignition);
+}
+
+.support {
+  max-width: 40ch;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  color: var(--text-secondary);
+}
+
+@media (min-width: 1024px) {
+  .heroGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .eyebrow,
+  .rule {
+    grid-column: 1 / -1;
+  }
+
+  .title {
+    grid-column: 1 / span 8;
+  }
+
+  .support {
+    grid-column: 9 / span 4;
+  }
+}
+
+/* --- Body ------------------------------------------------------------------- */
+.body {
+  padding-bottom: var(--section-m);
+}
+
+.bodyGrid {
+  display: grid;
+  gap: var(--space-12) var(--grid-gutter);
+}
+
+.side {
+  display: grid;
+  gap: var(--space-10);
+  align-content: start;
+}
+
+.sideTitle {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.prompts {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.prompts li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  color: var(--text-secondary);
+}
+
+.explore a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: var(--border-hairline);
+  transition: padding var(--dur-base) var(--ease-out-quart);
+}
+
+.explore li:first-child a {
+  border-top: var(--border-hairline);
+}
+
+.explore svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-ignition);
+  transition: transform var(--dur-base) var(--ease-out-quart);
+}
+
+.explore a:hover,
+.explore a:focus-visible {
+  padding-left: var(--space-2);
+}
+
+.explore a:hover svg,
+.explore a:focus-visible svg {
+  transform: translateX(4px);
+}
+
+.panel {
+  padding: clamp(1.5rem, 1rem + 3vw, 4rem);
+}
+
+.panelHead {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-10);
+  padding-bottom: var(--space-6);
+  border-bottom: var(--border-hairline);
+}
+
+.panelTitle {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-h3);
+}
+
+.panelText {
+  max-width: 48ch;
+  font-size: var(--fs-body-s);
+  color: var(--text-secondary);
+}
+
+@media (min-width: 1024px) {
+  .bodyGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .side {
+    grid-column: 1 / span 3;
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-8));
+  }
+
+  .panel {
+    grid-column: 5 / span 8;
+  }
+}

@@ -1,0 +1,23 @@
+/* Column placement driven by custom properties set inline per breakpoint.
+   Mobile 4 cols · tablet 8 · laptop+ 12 (see --grid-columns in tokens.css). */
+.item {
+  grid-column: var(--start-m, auto) / span min(var(--span-m, 4), var(--grid-columns));
+}
+
+@media (min-width: 640px) {
+  .item {
+    grid-column: var(--start-t, var(--start-m, auto)) / span min(var(--span-t, 8), var(--grid-columns));
+  }
+}
+
+@media (min-width: 1024px) {
+  .item {
+    grid-column: var(--start-l, var(--start-t, auto)) / span min(var(--span-l, 12), var(--grid-columns));
+  }
+}
+
+@media (min-width: 1440px) {
+  .item {
+    grid-column: var(--start-d, var(--start-l, auto)) / span var(--span-d, var(--span-l, 12));
+  }
+}

@@ -1,0 +1,6 @@
+/* Global stylesheet entry — order matters. Component styles use CSS Modules. */
+@import "./fonts.css";
+@import "./tokens.css";
+@import "./base.css";
+@import "./typography.css";
+@import "./layout.css";

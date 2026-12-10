@@ -1,0 +1,119 @@
+/* Custom cursor. Anchors are moved by GSAP (x / y); the inner elements carry
+   the state transforms, so position and scale never fight. */
+
+.cursor {
+  --cursor-ring: rgb(236 232 225 / 0.55);
+  --cursor-fill: var(--color-bone);
+  --cursor-ink: var(--color-graphite);
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+.cursor[data-visible="true"] {
+  opacity: 1;
+}
+
+.cursor[data-cursor-surface="bone"] {
+  --cursor-ring: rgb(23 24 27 / 0.5);
+  --cursor-fill: var(--color-graphite);
+  --cursor-ink: var(--color-bone);
+}
+
+.dotAnchor,
+.ringAnchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ignition);
+  transition: transform var(--dur-base) var(--ease-out-quart), opacity var(--dur-fast) linear;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 1px solid var(--cursor-ring);
+  border-radius: var(--radius-pill);
+  transition: transform var(--dur-slow) var(--ease-out-expo),
+    background-color var(--dur-base) var(--ease-standard),
+    border-color var(--dur-base) var(--ease-standard);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.4375rem; /* ×2.6 ring scale ≈ 11px rendered */
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--cursor-ink);
+  opacity: 0;
+  transition: opacity var(--dur-fast) linear;
+}
+
+/* --- States -------------------------------------------------------------- */
+[data-state="hidden"] .ring,
+[data-state="hidden"] .dot {
+  transform: scale(0);
+}
+
+[data-state="link"] .ring {
+  transform: scale(1.5);
+  border-color: var(--color-ignition);
+}
+
+[data-state="link"] .dot {
+  transform: scale(0.5);
+}
+
+[data-state="magnetic"] .ring {
+  transform: scale(1.9);
+  border-color: var(--color-ignition);
+}
+
+[data-state="magnetic"] .dot {
+  transform: scale(0.6);
+}
+
+[data-state="label"] .ring {
+  transform: scale(2.6);
+  background-color: var(--cursor-fill);
+  border-color: var(--cursor-fill);
+}
+
+[data-state="label"] .label {
+  opacity: 1;
+}
+
+[data-state="label"] .dot {
+  opacity: 0;
+}
+
+/* Over text fields the native I-beam takes over */
+[data-state="text"] .ring,
+[data-state="text"] .dot {
+  transform: scale(0);
+}
+
+[data-pressed="true"] .ring {
+  transform: scale(0.8);
+}
+
+[data-pressed="true"][data-state="magnetic"] .ring,
+[data-pressed="true"][data-state="link"] .ring {
+  transform: scale(1.3);
+}

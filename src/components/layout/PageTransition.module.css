@@ -1,0 +1,27 @@
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-header) - 1); /* above the page, below the header and cursor */
+  display: grid;
+  place-items: center;
+  background: var(--color-graphite);
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Ignition edge leads the curtain as it lifts */
+.edge {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: var(--color-ignition);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label-wide);
+  text-transform: uppercase;
+  color: var(--color-bone);
+}

@@ -1,0 +1,328 @@
+/* ==========================================================================
+   HERO — full-viewport dark hero with looping background video.
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  background-color: #02060f;
+}
+
+.stage {
+  position: relative;
+  min-height: 100svh;
+}
+
+.sticky {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: clip;
+}
+
+/* --- Video background + veil --------------------------------------------- */
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  background: #03060c;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(140% 60% at 50% 40%, rgb(6 10 18 / 0.16) 0%, rgb(6 10 18 / 0.057) 50%, rgb(6 10 18 / 0) 100%),
+    linear-gradient(180deg, rgb(6 10 18 / 0) 45%, rgb(6 10 18 / 0.1) 100%);
+}
+
+@media (max-width: 599px), (max-height: 429px) {
+  .veil {
+    background:
+      radial-gradient(130% 44% at 50% 45%, rgb(6 10 18 / 0.5) 0%, rgb(6 10 18 / 0.26) 55%, rgb(6 10 18 / 0) 100%),
+      linear-gradient(180deg, rgb(6 10 18 / 0.34) 0%, rgb(6 10 18 / 0) 20%, rgb(6 10 18 / 0) 60%, rgb(6 10 18 / 0.36) 100%);
+  }
+}
+
+/* Legibility scrim: graphite at opacity only (not a decorative gradient) */
+.scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgb(23 24 27 / 0.97) 0%, rgb(23 24 27 / 0.8) 34%, rgb(23 24 27 / 0) 62%);
+}
+
+@media (min-width: 1024px) {
+  .scrim {
+    background:
+      linear-gradient(90deg, rgb(23 24 27 / 0.9) 0%, rgb(23 24 27 / 0.55) 30%, rgb(23 24 27 / 0) 58%),
+      linear-gradient(0deg, rgb(23 24 27 / 0.85) 0%, rgb(23 24 27 / 0) 42%);
+  }
+}
+
+/* --- Copy ---------------------------------------------------------------- */
+.content {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding-bottom: clamp(1.75rem, 1rem + 3vw, 4.5rem);
+}
+
+.title {
+  margin-bottom: clamp(1.5rem, 1rem + 2vw, 3rem);
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-size: var(--fs-display-xl);
+  font-weight: var(--fw-regular);
+  line-height: 0.92;
+  letter-spacing: -0.042em;
+  color: var(--text-primary);
+}
+
+.line {
+  display: block;
+}
+
+/* Below 1024px "Next." drops to its own line */
+@media (min-width: 1024px) {
+  .brk {
+    display: none;
+  }
+}
+
+/* Each word is a mask; characters rise inside it */
+.word {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  /* room for descenders and the italic overhang inside the mask */
+  padding: 0.06em 0.08em 0.14em;
+  margin: -0.06em -0.08em -0.14em;
+}
+
+.char {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* "Next." — the editorial italic in Ignition */
+.accent {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: var(--fw-light);
+  font-stretch: normal;
+  font-size: 1.08em;
+  letter-spacing: -0.02em;
+  color: var(--color-ignition);
+}
+
+.foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* Phase 08: never wider than 320px screens */
+  gap: var(--space-6) var(--grid-gutter);
+}
+
+@media (min-width: 1024px) {
+  .foot {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+  }
+}
+
+.lead {
+  max-width: 40ch;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  color: var(--text-secondary);
+}
+
+@media (min-width: 1024px) {
+  .lead {
+    grid-column: 1 / span 5;
+  }
+}
+
+.ctas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ctas :global(a) {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .ctas {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .ctas :global(a) {
+    width: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ctas {
+    grid-column: 6 / -1;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+}
+
+/* --- Scroll cue ---------------------------------------------------------- */
+.cueWrap {
+  position: absolute;
+  top: 50%;
+  right: var(--page-margin);
+  display: none;
+  transform: translateY(-50%);
+}
+
+@media (min-width: 1024px) {
+  .cueWrap {
+    display: block;
+  }
+}
+
+.cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  margin-right: calc(var(--space-3) * -1);
+  color: var(--text-tertiary);
+  transition: color var(--dur-base) var(--ease-standard);
+}
+
+.cue:hover {
+  color: var(--text-primary);
+}
+
+.cueText {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label-s);
+  letter-spacing: var(--ls-label-wide);
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+.cueTrack {
+  position: relative;
+  width: 1px;
+  height: 4.5rem;
+  overflow: clip;
+  background: var(--line-default);
+}
+
+.cueThumb {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ignition);
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: cue 2.4s var(--ease-in-out-quart) infinite;
+}
+
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cueThumb {
+    animation: none;
+    transform: scaleY(0.4);
+  }
+}
+
+/* --- Layer labels (exploded view, laptop and up) ------------------------- */
+.labels {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .labels {
+    display: block;
+  }
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.labelDot {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  background: var(--color-ignition);
+}
+
+.labelInner {
+  position: absolute;
+  right: 10px;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.labelText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  color: var(--text-primary);
+}
+
+.labelIndex {
+  color: var(--color-ignition);
+}
+
+.labelLine {
+  width: 3rem;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+/* --- Exit dim ------------------------------------------------------------ */
+.exit {
+  position: absolute;
+  inset: 0;
+  background: var(--color-graphite);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

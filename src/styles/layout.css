@@ -1,0 +1,78 @@
+/* ==========================================================================
+   LAYOUT — container, 4/8/12 column grid, section rhythm, hairline rules.
+   React wrappers in src/components/layout/ apply these classes.
+   ========================================================================== */
+
+.l-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+/* Full-bleed: escapes the container for cinematic media */
+.l-bleed {
+  width: 100%;
+  max-width: none;
+  padding-inline: 0;
+}
+
+.l-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+}
+
+/* Debug overlay: add data-grid-debug to <html> in dev to see the columns */
+[data-grid-debug] .l-grid {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(255 90 31 / 0.1) 0,
+    rgb(255 90 31 / 0.1) calc((100% - (var(--grid-columns) - 1) * var(--grid-gutter)) / var(--grid-columns)),
+    transparent calc((100% - (var(--grid-columns) - 1) * var(--grid-gutter)) / var(--grid-columns)),
+    transparent calc((100% - (var(--grid-columns) - 1) * var(--grid-gutter)) / var(--grid-columns) + var(--grid-gutter))
+  );
+}
+
+.l-section {
+  position: relative;
+  padding-block: var(--section-m);
+}
+
+.l-section[data-rhythm="s"] {
+  padding-block: var(--section-s);
+}
+
+.l-section[data-rhythm="l"] {
+  padding-block: var(--section-l);
+}
+
+/* Section head: index + label on a hairline — the recurring "instrument" motif */
+.l-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--border-default);
+}
+
+.l-rule {
+  height: 1px;
+  border: 0;
+  background-color: var(--line-default);
+}
+
+.l-rule[data-weight="strong"] {
+  background-color: var(--line-strong);
+}
+
+.l-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap, var(--space-6));
+}
+
+.l-text-column {
+  max-width: var(--container-text);
+}

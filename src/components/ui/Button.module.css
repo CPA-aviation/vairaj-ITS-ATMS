@@ -1,0 +1,152 @@
+/* Buttons — square-cornered, hairline-precise. Hover is a fill wipe from the
+   left (scaleX), not a glow, lift or scale. */
+
+.button {
+  --btn-bg: transparent;
+  --btn-fg: var(--text-primary);
+  --btn-border: var(--line-strong);
+  --btn-wipe: var(--accent);
+  --btn-fg-hover: var(--accent-contrast);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  --btn-gap: var(--space-6);
+  min-height: 3.25rem;
+  padding: 0 var(--space-5) 0 var(--space-6);
+  overflow: hidden;
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-xs);
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-text);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-nav);
+  line-height: 1;
+  white-space: nowrap;
+  transition: color var(--dur-base) var(--ease-out-quart),
+    border-color var(--dur-base) var(--ease-out-quart);
+}
+
+.button::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background-color: var(--btn-wipe);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--dur-slow) var(--ease-out-expo);
+}
+
+.inner {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--btn-gap);
+}
+
+.arrow {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--dur-base) var(--ease-out-quart);
+}
+
+@media (hover: hover) {
+  .button:hover::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .button:hover {
+    color: var(--btn-fg-hover);
+    border-color: var(--btn-wipe);
+  }
+
+  .button:hover .arrow {
+    transform: translateX(4px);
+  }
+}
+
+.button:active::before {
+  transform: scaleX(1);
+}
+
+/* --- Variants ------------------------------------------------------------
+   Text on an ignition fill is ALWAYS graphite (5.7:1), never bone (2.6:1). */
+
+/* Primary: Ignition Orange — the main call to action. Hover flips to the
+   inverse neutral (bone on graphite sections, graphite on bone sections). */
+.primary {
+  --btn-bg: var(--accent);
+  --btn-fg: var(--accent-contrast);
+  --btn-border: var(--accent);
+  --btn-wipe: var(--surface-inverse);
+  --btn-fg-hover: var(--text-inverse);
+}
+
+/* Secondary: hairline outline; hover wipes in Ignition. */
+.secondary {
+  --btn-wipe: var(--accent);
+  --btn-fg-hover: var(--accent-contrast);
+}
+
+/* Inverse: solid neutral (bone on graphite / graphite on bone) for actions
+   that must stand out without competing with the orange primary. */
+.inverse {
+  --btn-bg: var(--surface-inverse);
+  --btn-fg: var(--text-inverse);
+  --btn-border: var(--surface-inverse);
+  --btn-wipe: var(--accent);
+  --btn-fg-hover: var(--accent-contrast);
+}
+
+/* Text link with arrow — tertiary actions, "Read more" style. */
+.link {
+  min-height: auto;
+  padding: var(--space-2) 0;
+  --btn-gap: var(--space-3);
+  border: 0;
+  border-radius: 0;
+  justify-content: flex-start;
+}
+
+.link::before {
+  inset: auto 0 0 0;
+  height: 1px;
+  background-color: var(--line-accent);
+  transform: scaleX(0.24);
+  transform-origin: left center;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--text-primary);
+  }
+}
+
+/* --- Sizes --------------------------------------------------------------- */
+.small {
+  min-height: 2.5rem;
+  padding-inline: var(--space-4) var(--space-3);
+  --btn-gap: var(--space-4);
+  font-size: var(--fs-body-s);
+}
+
+.large {
+  min-height: 3.75rem;
+  padding-inline: var(--space-8) var(--space-6);
+  font-size: var(--fs-body-l);
+}
+
+/* --- States -------------------------------------------------------------- */
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.4;
+  pointer-events: none;
+}

@@ -1,0 +1,359 @@
+/* ==========================================================================
+   CONTACT — bone surface, editorial intro + underline-field form.
+   ========================================================================== */
+
+.contact {
+  position: relative;
+  padding-block: var(--section-m);
+  border-top: 1px solid rgb(23 24 27 / 0.1);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-16) var(--grid-gutter);
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .intro {
+    grid-column: 1 / span 5;
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-8));
+  }
+
+  .formCol {
+    grid-column: 7 / span 6;
+  }
+}
+
+/* --- Intro ------------------------------------------------------------------ */
+.eyebrow {
+  margin-bottom: var(--space-8);
+}
+
+.eyebrowIndex {
+  color: var(--text-accent);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-display-l);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.mask {
+  display: inline-block;
+  position: relative;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.04em 0.04em 0.14em;
+  margin: -0.04em -0.04em -0.14em;
+}
+
+.word {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* "Matters." — the accent is carried by an orange rule (pure orange text fails on bone) */
+.accentMask {
+  padding-bottom: 0.22em;
+}
+
+.underline {
+  position: absolute;
+  left: 0.04em;
+  right: 0.04em;
+  bottom: 0.06em;
+  height: 0.07em;
+  min-height: 3px;
+  background: var(--color-ignition);
+  transform-origin: 0% 50%;
+}
+
+.support {
+  max-width: 34ch;
+  margin-top: var(--space-8);
+  font-size: var(--fs-body-l);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.prompts {
+  margin-top: var(--space-12);
+  padding-top: var(--space-4);
+  border-top: var(--border-hairline);
+}
+
+.prompts ul {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.prompts li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  font-size: var(--fs-body-s);
+  color: var(--text-secondary);
+}
+
+/* --- Form ------------------------------------------------------------------- */
+.form {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.requiredNote {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.row2 {
+  display: grid;
+  gap: var(--space-10) var(--grid-gutter);
+}
+
+@media (min-width: 640px) {
+  .row2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.label > span[aria-hidden] {
+  color: var(--text-accent);
+}
+
+.optional {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-tertiary);
+}
+
+.field:focus-within .label {
+  color: var(--text-primary);
+}
+
+.input {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-3) 0 var(--space-2);
+  font: inherit;
+  font-size: var(--fs-h5);
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  outline: none;
+  appearance: none;
+}
+
+.input::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* Focus: an orange line draws across the field (plus a visible ring for keyboard users) */
+.line {
+  position: relative;
+  display: block;
+  height: 2px;
+  margin-top: -2px;
+  background: var(--color-ignition);
+  transform: scaleX(0);
+  transform-origin: 0% 50%;
+  transition: transform var(--dur-slow) var(--ease-out-quart);
+  pointer-events: none;
+}
+
+.field:focus-within > .line {
+  transform: scaleX(1);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.textarea {
+  min-height: 9rem;
+  resize: vertical;
+  font-size: var(--fs-body-l);
+  line-height: 1.5;
+}
+
+.selectWrap {
+  position: relative;
+}
+
+.select {
+  padding-right: var(--space-8);
+  cursor: pointer;
+}
+
+.select:invalid,
+.select option[value=""] {
+  color: var(--text-tertiary);
+}
+
+.select option,
+.select optgroup {
+  color: var(--color-graphite);
+  background: var(--color-bone);
+}
+
+.chevron {
+  position: absolute;
+  right: var(--space-1);
+  top: 50%;
+  width: 12px;
+  height: 8px;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.invalid .input {
+  border-bottom-color: var(--danger);
+}
+
+.invalid .line {
+  transform: scaleX(1);
+}
+
+.error {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--fs-body-s);
+  color: var(--danger);
+}
+
+.error::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 0.5em;
+  background: var(--color-ignition);
+}
+
+.fieldFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.count {
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+.trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.submitNote {
+  font-size: var(--fs-body-s);
+  color: var(--text-secondary);
+}
+
+.statusRegion {
+  outline: none;
+}
+
+.statusRegion:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 6px;
+}
+
+.notice {
+  padding: var(--space-6);
+  border-left: 3px solid var(--color-ignition);
+  background: var(--surface-sunken);
+}
+
+.noticeTitle {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-size: var(--fs-h5);
+  font-weight: var(--fw-medium);
+}
+
+.noticeText {
+  max-width: 52ch;
+  margin-block: var(--space-2) var(--space-4);
+  font-size: var(--fs-body-s);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* --- Success (only after the server accepted the enquiry) -------------------- */
+.result {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding-block: var(--space-8);
+  border-top: 2px solid var(--color-ignition);
+  outline: none;
+}
+
+.resultMark {
+  width: 10px;
+  height: 10px;
+  background: var(--color-ignition);
+}
+
+.resultTitle {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-size: var(--fs-h3);
+}
+
+.resultText {
+  max-width: 44ch;
+  color: var(--text-secondary);
+}

@@ -1,0 +1,101 @@
+/* Editorial figure — square corners, hairline caption, Ignition detail on hover */
+
+.figure {
+  position: relative;
+  margin: 0;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-graphite); /* matches the render edges while loading */
+  will-change: clip-path, transform;
+}
+
+/* Parallax layer: taller than the frame so drift never exposes an edge */
+.drift {
+  position: absolute;
+  inset: -10% 0;
+  will-change: transform;
+}
+
+.zoom,
+.media,
+.img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.zoom {
+  transform-origin: 50% 50%;
+}
+
+.img {
+  object-fit: cover;
+}
+
+/* Small index tag in the corner: slides its Ignition bar in on hover */
+.tag {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label-s);
+  letter-spacing: var(--ls-label);
+  color: var(--color-bone);
+  background: rgb(23 24 27 / 0.72);
+  overflow: hidden;
+}
+
+.tag::after {
+  content: "";
+  width: 0;
+  height: 1px;
+  background: var(--color-ignition);
+  transition: width var(--dur-slow) var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .frame:hover .tag::after {
+    width: 1.25rem;
+  }
+}
+
+/* Caption */
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: var(--border-hairline);
+}
+
+.mask {
+  display: block;
+  overflow: clip;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  background: var(--text-tertiary);
+  transition: background-color var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-out-quart);
+}
+
+.figure:hover .dot {
+  background: var(--color-ignition);
+  transform: rotate(45deg);
+}

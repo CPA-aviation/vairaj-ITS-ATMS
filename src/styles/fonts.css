@@ -1,0 +1,15 @@
+/* Self-hosted variable fonts (no third-party font requests at runtime). */
+
+/* Display — Archivo with the width axis (font-stretch 62%–125%) */
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* Text — Instrument Sans with the width axis */
+@import "@fontsource-variable/instrument-sans/wdth.css";
+/* (Instrument Sans italic removed in Phase 08 — no text uses it; italics are Newsreader.) */
+
+/* Editorial accent — Newsreader italic with optical sizing */
+@import "@fontsource-variable/newsreader/opsz-italic.css";
+
+/* Technical labels — JetBrains Mono (two static weights only) */
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";

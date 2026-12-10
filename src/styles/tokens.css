@@ -1,0 +1,337 @@
+/* ==========================================================================
+   DESIGN TOKENS — Phase 01
+   Single source of truth. Components consume semantic tokens (--surface-*,
+   --text-*, --line-*), never raw palette values. A TypeScript mirror for
+   GSAP / Three.js lives in src/design-system/tokens.ts — keep them in sync.
+   ========================================================================== */
+
+:root {
+  /* ---------------------------------------------------------------------
+     1. BRAND PALETTE — FINAL. Three colours only. Do not add brand colours.
+     Every other shade below is a mix of these three (color-mix) or an
+     opacity of them. No blue, purple, cyan, green or decorative gradients.
+     --------------------------------------------------------------------- */
+  --color-graphite: #17181B;
+  --color-bone: #ECE8E1;
+  --color-ignition: #FF5A1F;
+
+  /* ---------------------------------------------------------------------
+     1b. DERIVED SHADES (mixes of the brand colours — not new colours)
+     Hex in comments = rendered value. Contrast measured (WCAG 2.2).
+     --------------------------------------------------------------------- */
+
+  /* Graphite surfaces: graphite + a little bone, for depth/layering */
+  --graphite-raised: color-mix(in srgb, var(--color-graphite) 97%, var(--color-bone));      /* #1D1E21 */
+  --graphite-panel: color-mix(in srgb, var(--color-graphite) 95%, var(--color-bone));       /* #222225 */
+  --graphite-panel-hover: color-mix(in srgb, var(--color-graphite) 92%, var(--color-bone)); /* #28292B */
+  --graphite-solid-line: color-mix(in srgb, var(--color-graphite) 88%, var(--color-bone));  /* #313133 */
+
+  /* Bone surfaces: bone + a little graphite */
+  --bone-sunken: color-mix(in srgb, var(--color-bone) 96%, var(--color-graphite));          /* #E3E0D9 */
+  --bone-panel: color-mix(in srgb, var(--color-bone) 92%, var(--color-graphite));           /* #DBD7D1 */
+  --bone-panel-hover: color-mix(in srgb, var(--color-bone) 88%, var(--color-graphite));     /* #D2CFC9 */
+
+  /* Secondary / tertiary text */
+  --bone-muted: color-mix(in srgb, var(--color-bone) 65%, var(--color-graphite));           /* #A19F9C · 6.7:1 on graphite */
+  --bone-subtle: color-mix(in srgb, var(--color-bone) 55%, var(--color-graphite));          /* #8C8A88 · 5.2:1 on graphite */
+  --graphite-muted: color-mix(in srgb, var(--color-graphite) 80%, var(--color-bone));       /* #424243 · 8.2:1 on bone */
+  --graphite-subtle: color-mix(in srgb, var(--color-graphite) 70%, var(--color-bone));      /* #575656 · 6.0:1 on bone */
+
+  /* Ignition for text on bone: pure ignition on bone is only 2.6:1, so
+     orange TEXT / focus rings on bone use this deeper mix (4.75:1). */
+  --ignition-ink: color-mix(in srgb, var(--color-ignition) 65%, var(--color-graphite));     /* #AE431E · 4.75:1 on bone */
+  --ignition-tint: rgb(255 90 31 / 0.12);   /* selected-row / active backgrounds */
+  --ignition-glow: rgb(255 90 31 / 0.35);   /* 3D emissive seam, motion accents only */
+
+  /* ---------------------------------------------------------------------
+     2. SEMANTIC COLOUR — default surface is GRAPHITE
+     Bone sections opt in with [data-surface="bone"].
+     Components use ONLY these tokens.
+     --------------------------------------------------------------------- */
+  --surface-base: var(--color-graphite);
+  --surface-raised: var(--graphite-raised);
+  --surface-sunken: var(--color-graphite);
+  --surface-panel: var(--graphite-panel);
+  --surface-panel-hover: var(--graphite-panel-hover);
+  --surface-inverse: var(--color-bone);
+
+  --text-primary: var(--color-bone);         /* 14.5:1 */
+  --text-secondary: var(--bone-muted);       /*  6.7:1 */
+  --text-tertiary: var(--bone-subtle);       /*  5.2:1 — base/raised surfaces only */
+  --text-inverse: var(--color-graphite);
+  --text-accent: var(--color-ignition);      /*  5.7:1 on graphite */
+
+  --line-hairline: rgb(236 232 225 / 0.1);
+  --line-default: rgb(236 232 225 / 0.16);
+  --line-strong: rgb(236 232 225 / 0.32);
+  --line-accent: var(--color-ignition);
+
+  /* Ignition fills (CTA, active indicators). Text on an ignition fill is
+     ALWAYS graphite (5.7:1) — never bone (2.6:1). */
+  --accent: var(--color-ignition);
+  --accent-contrast: var(--color-graphite);
+  --focus-ring: var(--color-ignition);
+  --danger: var(--color-ignition);           /* errors: ignition + icon + message text */
+
+  --selection-bg: var(--color-ignition);
+  --selection-text: var(--color-graphite);
+
+  /* ---------------------------------------------------------------------
+     3. TYPOGRAPHY
+     Display  : Archivo (variable width) — set EXPANDED for display sizes
+     Text     : Instrument Sans — body, UI, navigation
+     Editorial: Newsreader italic — 1–3 accent words inside headlines only
+     Technical: JetBrains Mono — indices, labels, specs, metadata
+     --------------------------------------------------------------------- */
+  --font-display: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Instrument Sans Variable", "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-editorial: "Newsreader Variable", "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Display width axis (font-stretch) */
+  --stretch-display: 118%;
+  --stretch-heading: 108%;
+  --stretch-condensed: 82%;
+
+  /* Fluid scale: min @ 360px → max @ 1920px viewport */
+  --fs-display-xxl: clamp(3.5rem, 1.654rem + 8.205vw, 11.5rem);   /*  56 → 184 */
+  --fs-display-xl: clamp(2.875rem, 1.692rem + 5.256vw, 8rem);     /*  46 → 128 */
+  --fs-display-l: clamp(2.375rem, 1.654rem + 3.205vw, 5.5rem);    /*  38 →  88 */
+  --fs-h2: clamp(1.875rem, 1.442rem + 1.923vw, 3.75rem);          /*  30 →  60 */
+  --fs-h3: clamp(1.5rem, 1.298rem + 0.8974vw, 2.375rem);          /*  24 →  38 */
+  --fs-h4: clamp(1.25rem, 1.163rem + 0.3846vw, 1.625rem);         /*  20 →  26 */
+  --fs-h5: 1.125rem;                                              /*  18 */
+  --fs-lead: clamp(1.125rem, 1.038rem + 0.3846vw, 1.5rem);        /*  18 →  24 */
+  --fs-body-l: 1.125rem;                                          /*  18 */
+  --fs-body: 1rem;                                                /*  16 */
+  --fs-body-s: 0.875rem;                                          /*  14 */
+  --fs-caption: 0.8125rem;                                        /*  13 */
+  --fs-label: 0.75rem;                                            /*  12 */
+  --fs-label-s: 0.6875rem;                                        /*  11 */
+  --fs-nav: 0.9375rem;                                            /*  15 */
+
+  --lh-display: 0.92;
+  --lh-heading: 1.04;
+  --lh-subheading: 1.15;
+  --lh-lead: 1.45;
+  --lh-body: 1.6;
+  --lh-tight: 1.3;
+  --lh-label: 1.2;
+
+  --ls-display: -0.04em;
+  --ls-h1: -0.032em;
+  --ls-h2: -0.024em;
+  --ls-h3: -0.014em;
+  --ls-body: 0em;
+  --ls-nav: 0.005em;
+  --ls-label: 0.08em;
+  --ls-label-wide: 0.16em;
+
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  --measure-narrow: 44ch;
+  --measure: 64ch;
+  --measure-wide: 76ch;
+
+  /* ---------------------------------------------------------------------
+     4. SPACING — 4px base, plus fluid section rhythm
+     --------------------------------------------------------------------- */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-1: 0.25rem;  /*   4 */
+  --space-2: 0.5rem;   /*   8 */
+  --space-3: 0.75rem;  /*  12 */
+  --space-4: 1rem;     /*  16 */
+  --space-5: 1.25rem;  /*  20 */
+  --space-6: 1.5rem;   /*  24 */
+  --space-8: 2rem;     /*  32 */
+  --space-10: 2.5rem;  /*  40 */
+  --space-12: 3rem;    /*  48 */
+  --space-16: 4rem;    /*  64 */
+  --space-20: 5rem;    /*  80 */
+  --space-24: 6rem;    /*  96 */
+  --space-32: 8rem;    /* 128 */
+  --space-40: 10rem;   /* 160 */
+
+  --section-s: clamp(4rem, 3.077rem + 4.103vw, 8rem);      /*  64 → 128 */
+  --section-m: clamp(6rem, 4.5rem + 6.667vw, 12.5rem);     /*  96 → 200 */
+  --section-l: clamp(8rem, 5.692rem + 10.26vw, 18rem);     /* 128 → 288 */
+
+  /* ---------------------------------------------------------------------
+     5. LAYOUT & GRID
+     --------------------------------------------------------------------- */
+  --page-margin: clamp(1.25rem, 0.3846rem + 3.846vw, 5rem); /* 20 → 80 */
+  --grid-gutter: clamp(1rem, 0.7692rem + 1.026vw, 2rem);    /* 16 → 32 */
+  --grid-columns: 4;                                        /* 4 / 8 / 12 */
+  --container-max: 1760px;   /* content frame incl. margins on very wide screens */
+  --container-text: 46rem;   /* long-form reading column */
+  --header-height: 4rem;
+
+  /* ---------------------------------------------------------------------
+     6. BORDERS, RADII, ELEVATION
+     Architecture, not pillows: square corners by default.
+     --------------------------------------------------------------------- */
+  --border-hairline: 1px solid var(--line-hairline);
+  --border-default: 1px solid var(--line-default);
+  --border-strong: 1px solid var(--line-strong);
+
+  --radius-none: 0;
+  --radius-xs: 2px;     /* buttons, inputs, tags */
+  --radius-s: 4px;      /* media thumbnails only if needed */
+  --radius-pill: 999px; /* status dots only */
+
+  /* Depth comes from surface steps + hairlines; shadows only for overlays.
+     Shadows are graphite at opacity, highlights are bone at opacity. */
+  --shadow-overlay: 0 1px 0 0 rgb(236 232 225 / 0.04) inset, 0 32px 64px -32px rgb(23 24 27 / 0.85);
+  --shadow-menu: 0 24px 48px -24px rgb(23 24 27 / 0.8);
+
+  /* ---------------------------------------------------------------------
+     7. IMAGE TREATMENT
+     --------------------------------------------------------------------- */
+  --img-filter-graphite: grayscale(0.85) contrast(1.06) brightness(0.92);
+  --img-filter-documentary: grayscale(0.35) contrast(1.04) saturate(0.85);
+  --img-overlay-graphite: linear-gradient(180deg, rgb(23 24 27 / 0) 40%, rgb(23 24 27 / 0.78) 100%); /* graphite scrim, not a decorative gradient */
+  --img-grain-opacity: 0.06;
+  --ratio-cinema: 21 / 9;
+  --ratio-wide: 16 / 9;
+  --ratio-landscape: 3 / 2;
+  --ratio-portrait: 4 / 5;
+  --ratio-square: 1 / 1;
+
+  /* ---------------------------------------------------------------------
+     8. MOTION
+     Precision machinery: fast start, long settle. No bounce, no elastic.
+     --------------------------------------------------------------------- */
+  --dur-instant: 120ms;
+  --dur-fast: 200ms;
+  --dur-base: 320ms;
+  --dur-slow: 560ms;
+  --dur-slower: 900ms;
+  --dur-cinematic: 1400ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-in-quart: cubic-bezier(0.5, 0, 0.75, 0);
+
+  --transition-color: color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+
+  /* ---------------------------------------------------------------------
+     9. LAYERS
+     --------------------------------------------------------------------- */
+  --z-below: -1;
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-header: 200;
+  --z-menu: 300;
+  --z-overlay: 400;
+  --z-cursor: 500;
+  --z-transition: 600;
+}
+
+/* --------------------------------------------------------------------------
+   BREAKPOINTS (media queries cannot read custom properties — use these
+   literal values everywhere; mirrored in tokens.ts)
+     mobile   :    0 –  639px  → 4 columns
+     tablet   :  640 – 1023px  → 8 columns
+     laptop   : 1024 – 1439px  → 12 columns
+     desktop  : 1440 – 1919px  → 12 columns
+     wide     : 1920px +       → 12 columns, capped container
+   -------------------------------------------------------------------------- */
+@media (min-width: 640px) {
+  :root {
+    --grid-columns: 8;
+    --header-height: 4.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --grid-columns: 12;
+    --header-height: 5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   SURFACES — editorial rhythm between graphite chassis and bone paper
+   -------------------------------------------------------------------------- */
+[data-surface="graphite"],
+[data-surface="raised"] {
+  /* Re-declare the dark text/line roles so a graphite panel nested inside a
+     bone section reads correctly (Phase 07 fix — the root already uses these). */
+  --surface-sunken: var(--color-graphite);
+  --text-primary: var(--color-bone);
+  --text-secondary: var(--bone-muted);
+  --text-tertiary: var(--bone-subtle);
+  --text-inverse: var(--color-graphite);
+  --text-accent: var(--color-ignition);
+  --line-hairline: rgb(236 232 225 / 0.1);
+  --line-default: rgb(236 232 225 / 0.16);
+  --line-strong: rgb(236 232 225 / 0.32);
+  --line-accent: var(--color-ignition);
+  --focus-ring: var(--color-ignition);
+  --danger: var(--color-ignition);
+}
+
+[data-surface="graphite"] {
+  --surface-base: var(--color-graphite);
+  --surface-raised: var(--graphite-raised);
+  --surface-panel: var(--graphite-panel);
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+}
+
+/* Slightly lifted graphite — for adjacent dark sections that need separation */
+[data-surface="raised"] {
+  --surface-base: var(--graphite-raised);
+  --surface-raised: var(--graphite-panel);
+  --surface-panel: var(--graphite-panel-hover);
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+}
+
+[data-surface="bone"] {
+  --surface-base: var(--color-bone);
+  --surface-raised: var(--color-bone);
+  --surface-sunken: var(--bone-sunken);
+  --surface-panel: var(--bone-panel);
+  --surface-panel-hover: var(--bone-panel-hover);
+  --surface-inverse: var(--color-graphite);
+
+  --text-primary: var(--color-graphite);     /* 14.5:1 */
+  --text-secondary: var(--graphite-muted);   /*  8.2:1 */
+  --text-tertiary: var(--graphite-subtle);   /*  6.0:1 */
+  --text-inverse: var(--color-bone);
+  --text-accent: var(--ignition-ink);        /*  4.75:1 — pure ignition text fails on bone */
+
+  --line-hairline: rgb(23 24 27 / 0.1);
+  --line-default: rgb(23 24 27 / 0.16);
+  --line-strong: rgb(23 24 27 / 0.36);
+  --line-accent: var(--ignition-ink);
+
+  --accent: var(--color-ignition);           /* fills keep the pure brand orange */
+  --accent-contrast: var(--color-graphite);
+  --focus-ring: var(--ignition-ink);
+  --danger: var(--ignition-ink);
+
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+}
+
+/* Reduced motion: collapse movement durations; colour fades (--dur-fast) stay.
+   GSAP handles its own via gsap.matchMedia — see src/lib/motion/gsap.ts */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --dur-slower: 1ms;
+    --dur-cinematic: 1ms;
+  }
+}
