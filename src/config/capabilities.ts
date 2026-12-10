@@ -1,17 +1,19 @@
 /**
- * The eight capability areas shown on the homepage (Phase 04).
- * Titles, services and descriptions are taken verbatim from the brief.
- * No clients, figures or achievements.
+ * The capability areas shown on the homepage. Titles, services and
+ * descriptions are taken verbatim from the briefs. No clients, figures or
+ * achievements. Talent, education and research live under the business
+ * verticals only (they are not repeated here). Counts shown anywhere on the
+ * site are derived from these lists — see config/counts.ts.
  */
 export type CapabilityId =
+  | 'its'
   | 'software'
   | 'ai'
   | 'cloud'
   | 'security'
   | 'enterprise'
   | 'hardware'
-  | 'consulting'
-  | 'talent';
+  | 'consulting';
 
 export type Capability = {
   id: CapabilityId;
@@ -26,8 +28,34 @@ export type Capability = {
 
 export const capabilities: Capability[] = [
   {
-    id: 'software',
+    id: 'its',
     index: '01',
+    slug: 'its-atms',
+    title: 'Intelligent Transport & Traffic Systems (ITS & ATMS)',
+    short: 'ITS & ATMS',
+    description:
+      'Designing, deploying and maintaining intelligent transportation and advanced traffic management systems for highways, expressways and smart cities.',
+    services: [
+      'Advanced Traffic Management System (ATMS) for highways & expressways',
+      'Traffic Monitoring Camera Systems (TMCS) & CCTV surveillance',
+      'Video Incident Detection System (VIDS)',
+      'Automatic Number Plate Recognition (ANPR)',
+      'Vehicle Speed Detection & e-Challan enforcement',
+      'Red Light Violation Detection (RLVD)',
+      'Adaptive Traffic Signal Control (ATCS)',
+      'Variable Message Signs (VMS)',
+      'Automatic Traffic Counter & Classifier (ATCC)',
+      'Emergency Call Boxes (ECB) & highway communication',
+      'Meteorological / weather monitoring stations',
+      'Integrated Traffic Command & Control Centre (ICCC/TCC)',
+      'Electronic toll collection integration (FASTag)',
+      'Optical fibre, network & power backbone for ITS',
+      'Operations & Maintenance (O&M) of ITS/ATMS installations',
+    ],
+  },
+  {
+    id: 'software',
+    index: '02',
     slug: 'software-engineering',
     title: 'Software Engineering',
     short: 'Software',
@@ -44,7 +72,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: 'ai',
-    index: '02',
+    index: '03',
     slug: 'ai-automation',
     title: 'Artificial Intelligence & Automation',
     short: 'AI & Automation',
@@ -61,7 +89,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: 'cloud',
-    index: '03',
+    index: '04',
     slug: 'cloud-infrastructure',
     title: 'Cloud & Infrastructure',
     short: 'Cloud',
@@ -77,7 +105,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: 'security',
-    index: '04',
+    index: '05',
     slug: 'cybersecurity-networking',
     title: 'Cybersecurity & Networking',
     short: 'Security',
@@ -93,7 +121,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: 'enterprise',
-    index: '05',
+    index: '06',
     slug: 'enterprise-digital-solutions',
     title: 'Enterprise & Digital Solutions',
     short: 'Enterprise',
@@ -110,7 +138,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: 'hardware',
-    index: '06',
+    index: '07',
     slug: 'hardware-technology-systems',
     title: 'Hardware & Technology Systems',
     short: 'Hardware',
@@ -126,7 +154,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: 'consulting',
-    index: '07',
+    index: '08',
     slug: 'it-consulting-business-services',
     title: 'IT Consulting & Business Services',
     short: 'Consulting',
@@ -140,23 +168,6 @@ export const capabilities: Capability[] = [
       'BPO Services',
     ],
   },
-  {
-    id: 'talent',
-    index: '08',
-    slug: 'talent-education-research',
-    title: 'Talent, Education & Research',
-    short: 'Talent',
-    description:
-      'Supporting technology capabilities through skilled professionals, education and continuous research.',
-    services: [
-      'Technical Recruitment',
-      'IT Staffing',
-      'Professional Training',
-      'Technology Education',
-      'Research & Innovation',
-      'Skill Development',
-    ],
-  },
 ];
 
 export const capabilityById = Object.fromEntries(capabilities.map((c) => [c.id, c])) as Record<
@@ -167,5 +178,5 @@ export const capabilityById = Object.fromEntries(capabilities.map((c) => [c.id, 
 /** In-page anchor for a capability (deep-linkable). */
 export const capabilityAnchor = (c: Capability) => `capability-${c.slug}`;
 
-/** Contact link carrying the capability, for the future contact page to pre-select. */
+/** Contact link carrying the capability; the contact form pre-selects it. */
 export const capabilityContactHref = (c: Capability) => `/contact?capability=${c.slug}`;

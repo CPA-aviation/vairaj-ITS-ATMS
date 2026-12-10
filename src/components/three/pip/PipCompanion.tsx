@@ -68,7 +68,7 @@ export default function PipCompanion() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap; // three r18x renders PCFSoft as PCF anyway (and warns)
 
     const scene = new THREE.Scene();
     const pm = new THREE.PMREMGenerator(renderer);

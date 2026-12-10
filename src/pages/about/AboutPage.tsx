@@ -7,6 +7,8 @@ import { images } from '@/config/images';
 import { site } from '@/config/site';
 import { techCapabilities, techAnchor } from '@/config/pages/techCapabilities';
 import { solutions } from '@/config/pages/solutions';
+import { counts } from '@/config/counts';
+import { companyDetails, leadership } from '@/config/company';
 import { usePage } from '@/lib/meta/usePage';
 import { usePageReveals } from '@/lib/motion/pageReveals';
 import { gsap, useGSAP } from '@/lib/motion/gsap';
@@ -19,12 +21,19 @@ import s from './About.module.css';
 const SUPPORT =
   'We bring together technology, expertise and business capabilities to help organizations navigate an increasingly digital world.';
 
+/* Company facts and leadership from config/company.ts — the section and its
+   chapter link appear only once something is filled in there. */
+const DETAILS = companyDetails();
+const LEADERS = leadership();
+const HAS_COMPANY = DETAILS.length > 0 || LEADERS.length > 0;
+
 const CHAPTERS = [
   { id: 'overview', label: 'Overview' },
   { id: 'approach', label: 'Approach' },
   { id: 'capabilities', label: 'Capabilities' },
   { id: 'philosophy', label: 'Philosophy' },
   { id: 'progress', label: 'Progress' },
+  ...(HAS_COMPANY ? [{ id: 'company', label: 'Company' }] : []),
 ];
 
 const PILLARS = [
@@ -285,7 +294,7 @@ export default function AboutPage() {
               {
                 key: 'tech',
                 title: 'Technology',
-                count: `${techCapabilities.length} disciplines`,
+                count: `${counts.techDisciplines} disciplines`,
                 image: images.code,
                 to: '/capabilities',
                 cta: 'Explore technology capabilities',
@@ -294,7 +303,7 @@ export default function AboutPage() {
               {
                 key: 'biz',
                 title: 'Business',
-                count: `${solutions.length} capabilities`,
+                count: `${counts.businessSolutions} capabilities`,
                 image: images.ops,
                 to: '/solutions',
                 cta: 'Explore business solutions',
@@ -381,6 +390,54 @@ export default function AboutPage() {
           </ul>
         </Container>
       </section>
+
+      {/* ---------------- 06 Company details & leadership (only when filled) ---------------- */}
+      {HAS_COMPANY && (
+        <section id="company" className={s.philosophy} data-surface="graphite" aria-labelledby="company-title">
+          <Container className={s.philoGrid}>
+            <div className={s.philoHead}>
+              <p className={`t-label ${s.sectionLabel}`}>
+                <span className={s.num}>06</span> Company
+              </p>
+              <h2 id="company-title" className={s.h2} data-reveal="lines">
+                Who we are, on record.
+              </h2>
+            </div>
+            <div className={s.principles}>
+              {DETAILS.length > 0 && (
+                <div className={s.companyBlock}>
+                  <h3 className={`t-label ${s.companyLabel}`}>Company details</h3>
+                  <dl className={s.companyList} data-reveal="stagger">
+                    {DETAILS.map((d) => (
+                      <div key={d.label}>
+                        <dt className="t-index">{d.label}</dt>
+                        <dd>{d.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+              {LEADERS.length > 0 && (
+                <div className={s.companyBlock}>
+                  <h3 className={`t-label ${s.companyLabel}`}>Leadership</h3>
+                  <ul role="list">
+                    {LEADERS.map((p, i) => (
+                      <li key={p.name} className={s.principle} data-reveal="rise">
+                        <span className={s.principleNum} aria-hidden="true">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <p className={s.principleTitle}>{p.name}</p>
+                        <p className={s.principleText}>{p.role}</p>
+                        <span className={s.principleLine} aria-hidden="true" />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </Container>
+        </section>
+      )}
 
       <NextStep
         id="about-next"

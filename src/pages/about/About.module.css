@@ -775,3 +775,27 @@
     transform: scale(1.04);
   }
 }
+
+/* --- Company details & leadership (rendered only when config/company.ts has values) --- */
+.companyBlock + .companyBlock {
+  margin-top: var(--space-12);
+}
+
+.companyLabel {
+  margin-bottom: var(--space-4);
+  color: var(--text-tertiary);
+}
+
+.companyList > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 30%) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: baseline;
+  padding-block: var(--space-4);
+  border-top: var(--border-hairline);
+}
+
+.companyList dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { useLocation, useNavigationType } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { gsap } from '@/lib/motion/gsap';
 import { prefersReducedMotion } from '@/lib/motion/capabilities';
 import { useLenis } from '@/app/providers/SmoothScrollProvider';
@@ -10,12 +10,11 @@ import s from './PageTransition.module.css';
  * Route transition that never delays navigation: the new page renders
  * immediately, already covered by a graphite curtain, which then lifts away
  * (≈0.75s) with the page name. Pointer events pass through, so the page is
- * usable at once. Also resets scroll and moves focus for screen readers.
+ * usable at once. Also moves focus for screen readers.
  * Reduced motion: no curtain.
  */
 export function PageTransition() {
   const { pathname, hash } = useLocation();
-  const navType = useNavigationType();
   const lenis = useLenis();
   const curtain = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
@@ -26,12 +25,8 @@ export function PageTransition() {
       first.current = false;
       return;
     }
-    // Scroll: new pages start at the top (Back/Forward keep the browser's position;
-    // `#hash` links are handled by the page's useHashScroll).
-    if (navType !== 'POP' && !hash) {
-      lenis?.scrollTo(0, { immediate: true, force: true });
-      window.scrollTo(0, 0);
-    }
+    // Scroll reset happens earlier, in <ScrollReset> (before the new page
+    // creates its ScrollTriggers); here only re-measure.
     lenis?.resize();
     // Focus: land screen-reader and keyboard users at the start of the new page.
     if (!hash) document.getElementById('main')?.focus({ preventScroll: true });

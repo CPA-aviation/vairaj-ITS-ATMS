@@ -51,7 +51,7 @@ dist/images/…              responsive AVIF/WebP renders
 Host notes (verify against the host's current docs):
 
 - **Netlify / Cloudflare Pages / GitHub Pages:** serve `about.html` at `/about` and `404.html` with status 404 by default.
-- **Vercel:** set `"cleanUrls": true` (and `"trailingSlash": false`) in `vercel.json`; `404.html` is used for unknown paths.
+- **Vercel:** the repository's `vercel.json` sets `"cleanUrls": true` and `"trailingSlash": false`, so `/solutions` serves `solutions.html` with status 200 and `404.html` answers unknown paths with a real 404. Without it, Vercel answered every inner page with `404.html` (status 404, title "Page not found"). If `VITE_SITE_URL` is not set, the build falls back to Vercel's production domain (`VERCEL_PROJECT_PRODUCTION_URL`) for canonicals and `sitemap.xml`; set `VITE_SITE_URL` once the final domain is live.
 - **nginx (example):**
 
   ```nginx

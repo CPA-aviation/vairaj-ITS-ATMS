@@ -331,10 +331,11 @@ export function ContactForm() {
         </div>
       </div>
 
-      {/* Spam trap — hidden from people and assistive technology */}
-      <div className={s.trap} aria-hidden="true">
+      {/* Spam trap — hidden from people and assistive technology; inert keeps it
+          out of keyboard, screen-reader and autofill reach. Bots that fill it are dropped. */}
+      <div className={s.trap} aria-hidden="true" inert>
         <label htmlFor={id('website')}>Website</label>
-        <input ref={honeypot} id={id('website')} name="website" type="text" tabIndex={-1} autoComplete="off" />
+        <input ref={honeypot} id={id('website')} name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       </div>
 
       <div className={s.actions} data-field>

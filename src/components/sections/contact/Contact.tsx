@@ -42,7 +42,7 @@ export function Contact() {
               { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.3, scrollTrigger: enter },
             ),
         });
-        gsap.fromTo(q('[data-prompt]'), { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, delay: 0.6, scrollTrigger: enter });
+        gsap.fromTo(q('[data-prompt]'), { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, delay: 0.6, scrollTrigger: enter });
         // Form: each field's underline draws in sequence, then the content settles
         const form = q('[data-contact-form]')[0];
         if (form) {
@@ -53,6 +53,7 @@ export function Contact() {
             .to(q('[data-line]'), { scaleX: 0, transformOrigin: '100% 50%', duration: 0.6, ease: 'expo.inOut', stagger: 0.08, clearProps: 'transform,transformOrigin' }, '>-0.3')
             .fromTo(
             q('[data-field]'),
+            // Form controls keep autoAlpha so they cannot take focus before they appear
             { autoAlpha: 0, y: 14 },
             { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06, clearProps: 'transform' },
             0.15,

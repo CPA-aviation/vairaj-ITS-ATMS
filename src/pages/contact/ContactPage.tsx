@@ -6,10 +6,14 @@ import { usePage } from '@/lib/meta/usePage';
 import { usePageReveals } from '@/lib/motion/pageReveals';
 import { gsap, useGSAP } from '@/lib/motion/gsap';
 import { media } from '@/design-system/tokens';
+import { contactItems } from '@/config/company';
 import s from './ContactPage.module.css';
 
 const SUPPORT =
   "Have a technology requirement, a business challenge or an idea worth developing? Let's start a conversation.";
+
+/** Filled-in details from config/company.ts only; the block is hidden when there are none. */
+const CONTACT = contactItems();
 
 const PROMPTS = ['The challenge or opportunity', 'Systems or technologies involved', 'Timelines or constraints'];
 
@@ -84,6 +88,32 @@ export default function ContactPage() {
                 ))}
               </ol>
             </div>
+            {CONTACT.length > 0 && (
+              <div data-hero-fade>
+                <h2 className={s.sideTitle}>Contact details</h2>
+                <dl className={`${s.prompts} ${s.details}`}>
+                  {CONTACT.map((c) => (
+                    <div key={c.key}>
+                      <dt className="t-index">{c.label}</dt>
+                      <dd>
+                        {c.href ? (
+                          <a href={c.href} {...(c.key === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                            {c.value}
+                            {c.key === 'whatsapp' && <span className="visually-hidden"> (opens WhatsApp)</span>}
+                          </a>
+                        ) : (
+                          c.lines?.map((line, i) => (
+                            <span key={i} className={s.detailLine}>
+                              {line}
+                            </span>
+                          ))
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
             <div data-hero-fade>
               <h2 className={s.sideTitle}>Prefer to explore first?</h2>
               <ul role="list" className={s.explore}>

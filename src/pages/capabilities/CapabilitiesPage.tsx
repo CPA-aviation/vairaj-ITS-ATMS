@@ -10,10 +10,12 @@ import { media } from '@/design-system/tokens';
 import { useLenis } from '@/app/providers/SmoothScrollProvider';
 import { scrollToId } from '@/lib/scroll/scrollTo';
 import { Schematic } from './Schematic';
+import { counts } from '@/config/counts';
 import s from './CapabilitiesPage.module.css';
 
-/* Deterministic bar heights for the hero "spectrum" (percent of track) */
-const LEVELS = [78, 92, 64, 70, 86, 58, 74, 88, 52, 66];
+/* Deterministic bar heights for the hero "spectrum" (percent of track), one per discipline */
+const LEVELS = [84, 78, 92, 64, 70, 86, 58, 74, 88, 52, 66];
+const level = (i: number) => LEVELS[i % LEVELS.length];
 
 export default function CapabilitiesPage() {
   usePage();
@@ -73,7 +75,7 @@ export default function CapabilitiesPage() {
             <span className={s.dot} aria-hidden="true" /> Technology Capabilities
           </p>
           <h1 id="cap-title" className={s.heroTitle}>
-            {['Ten disciplines.', 'One connected', 'practice.'].map((line, i) => (
+            {[`${counts.techDisciplines} disciplines.`, 'One connected', 'practice.'].map((line, i) => (
               <span key={line} className={`${s.mask} ${i === 2 ? s.indent : ''}`}>
                 <span data-hero-word className={i === 2 ? s.accent : undefined}>
                   {line}
@@ -85,14 +87,14 @@ export default function CapabilitiesPage() {
             From the software people use every day to the infrastructure, security and hardware underneath it. Each discipline
             below sets out what it covers, the technologies involved and where it applies in business.
           </p>
-          <nav className={s.spectrum} aria-label="Capabilities on this page">
+          <nav className={s.spectrum} aria-label="Capabilities on this page" style={{ '--count': techCapabilities.length } as React.CSSProperties}>
             {techCapabilities.map((c, i) => (
               <a key={c.id} href={`#${techAnchor(c)}`} onClick={jump(techAnchor(c))} className={s.bar} data-cursor-label="Jump" aria-label={`${c.index} ${c.title}`}>
                 <span className={`t-index ${s.barNum}`} data-bar-num>
                   {c.index}
                 </span>
                 <span className={s.barTrack}>
-                  <span className={s.barFill} style={{ height: `${LEVELS[i]}%` }} data-bar-fill />
+                  <span className={s.barFill} style={{ height: `${level(i)}%` }} data-bar-fill />
                 </span>
                 <span className={s.barName}>{c.short}</span>
               </a>

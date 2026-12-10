@@ -15,11 +15,7 @@ export const site = {
   identityConfirmed: true,
   // TODO(confirm): positioning line approved by the client.
   tagline: '',
-  contact: {
-    email: '', // TODO(confirm)
-    phone: '', // TODO(confirm)
-    address: '', // TODO(confirm)
-  },
+  // Contact, address and registration details live in config/company.ts.
 } as const;
 
 export type Capability = {

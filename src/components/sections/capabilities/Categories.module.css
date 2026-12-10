@@ -17,7 +17,7 @@
   border-top: var(--border-hairline);
 }
 
-/* ---------- 01 Software — horizontal feature panel ---------------------- */
+/* ---------- 02 Software — horizontal feature panel ---------------------- */
 .swNumber {
   font-size: clamp(5rem, 2rem + 13vw, 17rem);
 }
@@ -63,7 +63,7 @@
   }
 }
 
-/* ---------- 02 AI & Automation — split screen, live field --------------- */
+/* ---------- 03 AI & Automation — split screen, live field --------------- */
 .aiNumber {
   font-family: var(--font-mono);
   font-stretch: normal;
@@ -158,7 +158,7 @@
   }
 }
 
-/* ---------- 03 Cloud — full-bleed visual, layered panel, track ---------- */
+/* ---------- 04 Cloud — full-bleed visual, layered panel, track ---------- */
 .cloud {
   padding-top: 0;
 }
@@ -274,7 +274,7 @@
   margin-top: var(--space-10);
 }
 
-/* ---------- 04 Security — layered diagram ------------------------------- */
+/* ---------- 05 Security — layered diagram ------------------------------- */
 .secNumber {
   font-weight: var(--fw-medium);
   font-stretch: var(--stretch-condensed);
@@ -435,7 +435,7 @@
   }
 }
 
-/* ---------- 05 Enterprise — asymmetric grid with workflow ---------------- */
+/* ---------- 06 Enterprise — asymmetric grid with workflow ---------------- */
 .entNumber {
   font-family: var(--font-editorial);
   font-style: italic;
@@ -571,7 +571,7 @@
   margin-top: var(--space-6);
 }
 
-/* ---------- 06 Hardware — product shot + spec rows ----------------------- */
+/* ---------- 07 Hardware — product shot + spec rows ----------------------- */
 .hwNumber {
   font-family: var(--font-mono);
   font-stretch: normal;
@@ -623,7 +623,7 @@
   letter-spacing: var(--ls-h3);
 }
 
-/* ---------- 07 Consulting — timeline ------------------------------------- */
+/* ---------- 08 Consulting — timeline ------------------------------------- */
 .conNumber {
   color: transparent;
   -webkit-text-stroke: 1px var(--color-graphite);
@@ -772,69 +772,33 @@
   color: var(--text-tertiary);
 }
 
-/* ---------- 08 Talent — layered card over the lab ------------------------ */
-.talNumber {
-  font-family: var(--font-editorial);
-  font-style: italic;
-  font-stretch: normal;
-  font-weight: var(--fw-light);
-  font-size: clamp(4rem, 2rem + 7vw, 10rem);
-}
-
-.talGrid {
-  display: grid;
-}
-
-@media (min-width: 1024px) {
-  .talGrid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+/* ---------- ITS & ATMS — Enterprise composition, long service list ------- */
+/* The fifteen services run full width below the text and schematic, in
+   columns, so the list does not leave a tall gap beside the figure. */
+@media (min-width: 640px) {
+  .itsServices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--grid-gutter);
   }
-
-  .talFigureWrap {
-    grid-column: 4 / -1;
-    grid-row: 1;
-  }
-
-  /* keep the figure caption clear of the overlapping card */
-  .talFigure figcaption {
-    margin-left: 32%;
-  }
-
-  .talCard {
-    grid-column: 1 / span 5;
-    grid-row: 1;
-    align-self: end;
-    margin-bottom: -14%;
-    z-index: 2;
-  }
-}
-
-.talCard {
-  position: relative;
-  padding: clamp(1.5rem, 1rem + 2vw, 3rem);
-  margin-top: calc(-1 * var(--space-12));
-  margin-inline: var(--space-4);
 }
 
 @media (min-width: 1024px) {
-  .talCard {
-    margin-top: 0;
-    margin-inline: 0;
+  .itsGrid {
+    grid-template-rows: auto auto;
   }
-}
 
-.talServices {
-  margin-top: var(--space-8);
-}
+  .itsGrid .entFigure {
+    grid-row: 1;
+  }
 
-.talServices [data-service] {
-  cursor: default;
-}
+  .itsList {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 
-.talServices [data-service]:hover .serviceName,
-.talServices [data-service]:hover span:last-child {
-  color: var(--ignition-ink);
+  .itsServices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* ---------- Closing ------------------------------------------------------ */

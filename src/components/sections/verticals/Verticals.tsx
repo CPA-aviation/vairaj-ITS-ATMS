@@ -218,8 +218,8 @@ export function Verticals() {
             const key = panel.dataset.panel;
 
             // Letters: each vertical's initial scales into place from a different origin
-            gsap.fromTo(letter, { scale: 0.4, autoAlpha: 0, transformOrigin: key === 'A' || key === 'C' ? '0% 100%' : '100% 0%' }, { scale: 1, autoAlpha: 1, duration: 1.4, ease: 'expo.out', scrollTrigger: at(panel) });
-            gsap.fromTo(p('[data-label]'), { autoAlpha: 0, x: -14 }, { autoAlpha: 1, x: 0, duration: 0.9, ease: 'expo.out', scrollTrigger: at(panel) });
+            gsap.fromTo(letter, { scale: 0.4, opacity: 0, transformOrigin: key === 'A' || key === 'C' ? '0% 100%' : '100% 0%' }, { scale: 1, opacity: 1, duration: 1.4, ease: 'expo.out', scrollTrigger: at(panel) });
+            gsap.fromTo(p('[data-label]'), { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.9, ease: 'expo.out', scrollTrigger: at(panel) });
 
             if (key === 'A') {
               gsap.fromTo(words, { yPercent: 115 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.06, scrollTrigger: at(panel) });

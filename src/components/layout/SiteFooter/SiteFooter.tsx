@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { site } from '@/config/site';
+import { contactItems, linkedinUrl } from '@/config/company';
 import { allNav } from '@/config/navigation';
 import { techCapabilities, techAnchor } from '@/config/pages/techCapabilities';
 import { solutions } from '@/config/pages/solutions';
@@ -13,22 +14,27 @@ import s from './SiteFooter.module.css';
 
 /**
  * Premium footer (Phase 06, links updated for the inner pages in Phase 07).
- * Every link points at a real page or section. No contact details are shown
- * because none are verified in config/site.ts.
+ * Every link points at a real page or section. Contact details come from
+ * config/company.ts and appear only once they are filled in there.
  */
 
 const DESCRIPTION =
-  'Software, AI, cloud, security, enterprise systems and hardware — alongside IT-enabled services, workforce solutions, professional development and research.';
+  'Intelligent transport & traffic systems, software, AI, cloud, security, enterprise systems and hardware — alongside IT-enabled services, workforce solutions, professional development and research.';
 
 const NAV = allNav.map((n) => ({ label: n.label, to: n.to }));
 
 const pick = (slug: string) => techCapabilities.find((c) => c.slug === slug)!;
 
-/** "Technology & Business" — four technology capabilities and four business solutions. */
-const TECH_LINKS = ['software-engineering', 'ai-automation', 'cloud-computing', 'cybersecurity'].map((slug) => ({
-  label: pick(slug).title,
-  to: `/capabilities#${techAnchor(pick(slug))}`,
-}));
+/** "Technology & Business" — ITS & ATMS plus four technology capabilities, and four business solutions. */
+const TECH_LINKS = [
+  { label: 'ITS & ATMS', to: `/capabilities#${techAnchor(pick('its-atms'))}` },
+  ...['software-engineering', 'ai-automation', 'cloud-computing', 'cybersecurity'].map((slug) => ({
+    label: pick(slug).title,
+    to: `/capabilities#${techAnchor(pick(slug))}`,
+  })),
+];
+const CONTACT = contactItems().filter((c) => c.key !== 'whatsapp');
+const LINKEDIN = linkedinUrl();
 const BUSINESS_LINKS = ['bpo-it-enabled-services', 'recruitment-staffing', 'education-professional-training', 'research-development-consultancy'].map(
   (slug) => {
     const sol = solutions.find((x) => x.slug === slug)!;
@@ -440,6 +446,31 @@ export function SiteFooter() {
                 <path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.25" />
               </svg>
             </SectionLink>
+            {(CONTACT.length > 0 || LINKEDIN) && (
+              <address className={s.details}>
+                {CONTACT.map((c) =>
+                  c.lines ? (
+                    <p key={c.key} className={s.contactText}>
+                      {c.lines.map((line, i) => (
+                        <span key={i} className={s.detailLine}>
+                          {line}
+                        </span>
+                      ))}
+                    </p>
+                  ) : (
+                    <a key={c.key} href={c.href} className={s.link}>
+                      <span className="visually-hidden">{c.label}: </span>
+                      {c.value}
+                    </a>
+                  ),
+                )}
+                {LINKEDIN && (
+                  <a href={LINKEDIN} className={s.link} target="_blank" rel="noopener noreferrer">
+                    LinkedIn<span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                )}
+              </address>
+            )}
           </div>
         </div>
 

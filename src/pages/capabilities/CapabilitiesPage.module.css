@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TECHNOLOGY CAPABILITIES — spectrum hero · sticky index + ten chapters
+   TECHNOLOGY CAPABILITIES — spectrum hero · sticky index + one chapter per discipline
    ========================================================================== */
 
 .page {
@@ -70,7 +70,7 @@
 
 .spectrum {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--count, 10), minmax(0, 1fr));
   gap: clamp(4px, 1vw, 16px);
   height: clamp(9rem, 22vh, 15rem);
   padding-top: var(--space-4);
