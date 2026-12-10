@@ -59,20 +59,6 @@ function SectionLink({ to, children, className }: { to: string; children: ReactN
   );
 }
 
-/** Small animated stack: three layers that settle, with a signal travelling through. */
-function StackMark() {
-  return (
-    <svg className={s.mark} viewBox="0 0 120 120" aria-hidden="true" data-mark>
-      <g className={s.markLayers}>
-        <path data-layer d="M60 22 100 42 60 62 20 42Z" />
-        <path data-layer d="M60 42 100 62 60 82 20 62Z" />
-        <path data-layer d="M60 62 100 82 60 102 20 82Z" />
-      </g>
-      <path className={s.markSignal} data-signal pathLength={1} d="M20 42 60 62 100 42 100 62 60 82 20 62 20 82 60 102 100 82" />
-    </svg>
-  );
-}
-
 export function SiteFooter() {
   const root = useRef<HTMLElement>(null);
   const wordWrapRef = useRef<HTMLDivElement>(null);
@@ -91,14 +77,6 @@ export function SiteFooter() {
         gsap.fromTo(q('[data-f-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'expo.inOut', stagger: 0.08, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
         gsap.fromTo(q('[data-f-word]'), { yPercent: 110 }, { yPercent: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: q('[data-f-word]')[0], start: 'top 95%', once: true } });
 
-        // Mark: layers breathe apart; signal travels. Runs only while the footer is visible.
-        const tl = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: 'sine.inOut' } });
-        tl.to(q('[data-layer]'), { y: (i) => (i - 1) * 5, duration: 1.6, stagger: 0.12 })
-          .to(q('[data-layer]'), { y: 0, duration: 1.6, stagger: 0.12 })
-          .fromTo(q('[data-signal]'), { strokeDashoffset: 1 }, { strokeDashoffset: -1, duration: 3.2, ease: 'none' }, 0);
-        const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? tl.play() : tl.pause()), { threshold: 0 });
-        io.observe(q('[data-mark]')[0]);
-
         // Back-to-top ring shows overall page progress
         const ring = q('[data-top-ring]')[0] as unknown as SVGCircleElement | undefined;
         let raf = 0;
@@ -113,7 +91,6 @@ export function SiteFooter() {
         update();
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => {
-          io.disconnect();
           window.removeEventListener('scroll', onScroll);
           if (raf) cancelAnimationFrame(raf);
         };
@@ -384,7 +361,17 @@ export function SiteFooter() {
       <div className={`l-container ${s.inner}`}>
         <div className={s.top}>
           <div className={s.brand}>
-            <StackMark />
+            <span className={s.brandLogoBadge}>
+              <img
+                src="/images/VREC_Logo01.svg"
+                width={384}
+                height={210}
+                alt={`${site.name} logo`}
+                className={s.brandLogo}
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
             <p className={s.description}>{DESCRIPTION}</p>
           </div>
 

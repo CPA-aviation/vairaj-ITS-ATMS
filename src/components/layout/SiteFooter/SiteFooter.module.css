@@ -59,32 +59,21 @@
   gap: var(--space-6);
 }
 
-.mark {
-  width: 64px;
-  height: 64px;
-  overflow: visible;
+.brandLogoBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #F5F2EB;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.24), inset 0 0 0 1px rgb(255 255 255 / 0.65);
 }
 
-.markLayers path {
-  fill: var(--color-graphite);
-  stroke: var(--color-bone);
-  stroke-opacity: 0.55;
-  stroke-width: 1;
-  stroke-linejoin: round;
-}
-
-.markLayers path:first-child {
-  stroke: var(--color-ignition);
-  stroke-opacity: 1;
-}
-
-.markSignal {
-  fill: none;
-  stroke: var(--color-ignition);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-dasharray: 0.08 0.92;
-  stroke-dashoffset: 1;
+.brandLogo {
+  display: block;
+  width: auto;
+  height: clamp(44px, 3.8vw, 56px);
 }
 
 .description {
