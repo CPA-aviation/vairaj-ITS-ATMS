@@ -22,6 +22,42 @@ function Label({ x, y, children, anchor = 'start' }: { x: number; y: number; chi
   );
 }
 
+function Its() {
+  const camToCentre = 'M128 98 C190 98 200 126 258 126';
+  const centreToSign = 'M382 126 C432 126 446 92 494 92';
+  return (
+    <>
+      {/* road with lane markings */}
+      <path d="M20 246 H620" className={s.sLine} data-draw pathLength={1} />
+      <path d="M40 262 H76 M116 262 H152 M192 262 H228 M268 262 H304 M344 262 H380 M420 262 H456 M496 262 H532 M572 262 H608" className={s.sFaint} />
+      {/* roadside camera on a pole, with its field of view */}
+      <path d="M92 246 V108" className={s.sLine} data-draw pathLength={1} />
+      <rect x={82} y={86} width={46} height={22} rx={3} className={s.sBoxFill} />
+      <circle cx={122} cy={97} r={4} className={s.sAccentFill} />
+      <path d="M126 104 L214 240 M124 106 L150 240" className={s.sFaint} data-draw pathLength={1} />
+      <Label x={105} y={68} anchor="middle">camera · ANPR</Label>
+      {/* fibre network to the command centre */}
+      <path d={camToCentre} className={s.sLine} data-draw pathLength={1} />
+      <path d={camToCentre} className={s.sFlow} data-flow pathLength={1} />
+      <Label x={204} y={90} anchor="middle">fibre network</Label>
+      {/* command & control centre */}
+      <rect x={258} y={70} width={124} height={112} className={s.sBox} data-draw pathLength={1} />
+      {[0, 1, 2, 3].map((k) => (
+        <rect key={k} x={272 + (k % 2) * 52} y={84 + Math.floor(k / 2) * 40} width={44} height={30} className={k === 1 ? s.sAccentFill : s.sBoxFill} />
+      ))}
+      <Label x={320} y={204} anchor="middle">command centre</Label>
+      {/* centre to the variable message sign on its gantry */}
+      <path d={centreToSign} className={s.sLine} data-draw pathLength={1} />
+      <path d={centreToSign} className={s.sFlow} data-flow pathLength={1} />
+      <path d="M482 246 V60 H604 V246" className={s.sLine} data-draw pathLength={1} />
+      <rect x={494} y={72} width={98} height={44} className={s.sBoxFill} />
+      <rect x={506} y={84} width={62} height={6} className={s.sAccentFill} />
+      <rect x={506} y={98} width={40} height={6} className={s.sBar} />
+      <Label x={543} y={140} anchor="middle">message sign</Label>
+    </>
+  );
+}
+
 function Software() {
   const bars = [120, 180, 90, 150, 60, 130];
   return (
@@ -309,6 +345,7 @@ function Consulting() {
 }
 
 const DRAWINGS: Record<SchematicKind, () => ReactNode> = {
+  its: Its,
   software: Software,
   ai: Ai,
   cloud: Cloud,

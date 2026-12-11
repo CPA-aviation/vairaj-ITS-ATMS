@@ -18,7 +18,8 @@ import { jsonLdFor, noindexPaths, notFoundSeo, ogImage, seoPages } from './src/c
  *   description, robots, canonical, Open Graph / Twitter tags and JSON-LD in
  *   the static <head> (crawlers and link previews that don't run JavaScript
  *   see correct, unique metadata). 404.html (noindex) for unknown paths.
- *   robots.txt always; sitemap.xml when VITE_SITE_URL is set.
+ *   robots.txt always; sitemap.xml when VITE_SITE_URL is set (on Vercel it
+ *   falls back to the project's production domain, see withVercelFallback).
  *   Font preloads for the two above-the-fold Latin font files.
  */
 
@@ -142,9 +143,23 @@ function siteMeta(env: Record<string, string>): Plugin {
   };
 }
 
+/**
+ * On Vercel, fall back to the project's production domain when VITE_SITE_URL
+ * is not set, so canonicals and sitemap.xml are still generated. Indexing
+ * stays off until VITE_ALLOW_INDEXING=true. VERCEL_PROJECT_PRODUCTION_URL is a
+ * Vercel system variable (host name only, no protocol).
+ */
+function withVercelFallback(env: Record<string, string>): Record<string, string> {
+  if ((env.VITE_SITE_URL ?? '').trim()) return env;
+  const host = (process.env.VERCEL_PROJECT_PRODUCTION_URL ?? '').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  return host ? { ...env, VITE_SITE_URL: `https://${host}` } : env;
+}
+
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'VITE_');
+  const env = withVercelFallback(loadEnv(mode, process.cwd(), 'VITE_'));
   return {
+    // The runtime (usePage) reads the same resolved origin as the static HTML
+    define: { 'import.meta.env.VITE_SITE_URL': JSON.stringify(env.VITE_SITE_URL ?? '') },
     plugins: [react(), siteMeta(env)],
     resolve: {
       alias: {

@@ -334,3 +334,17 @@
     max-width: 100%;
   }
 }
+
+/* Contact details (shown only when filled in config/company.ts) */
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  font-style: normal;
+}
+
+.detailLine {
+  display: block;
+}

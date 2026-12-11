@@ -1,11 +1,14 @@
 /**
- * Technology Capabilities page (Phase 07) — the ten disciplines from the brief.
+ * Technology Capabilities page — the technology disciplines from the briefs
+ * (intelligent transport & traffic systems first). Counts shown anywhere on
+ * the site are derived from this list — see config/counts.ts.
  * Copy describes each discipline and where it applies; it makes no claims
  * about clients, partnerships, certifications or completed projects.
  * Technologies are named as generic categories, never as vendor partnerships.
  * `enquiry` is the matching "Service Required" option in the contact form.
  */
 export type SchematicKind =
+  | 'its'
   | 'software'
   | 'ai'
   | 'cloud'
@@ -32,8 +35,21 @@ export type TechCapability = {
 
 export const techCapabilities: TechCapability[] = [
   {
-    id: 'software',
+    id: 'its',
     index: '01',
+    slug: 'its-atms',
+    title: 'Intelligent Transport & Traffic Systems',
+    short: 'ITS & ATMS',
+    intro:
+      'Intelligent Transportation Systems (ITS) and Advanced Traffic Management Systems (ATMS): the field devices, networks and command centres that keep highways, expressways and city roads safer and moving.',
+    covers: ['ATMS design & deployment', 'Field device installation', 'Command-centre setup', 'System integration', 'Operations & maintenance (O&M)'],
+    technologies: ['ANPR / AI video analytics', 'Radar & loop sensors', 'VMS controllers', 'ATCC', 'Fibre / wireless networks', 'Central ATMS software'],
+    applications: ['Highway incident response', 'Traffic violation enforcement', 'Smart-city traffic control', 'Toll plaza monitoring', 'Road-safety data analytics'],
+    enquiry: 'its-atms',
+  },
+  {
+    id: 'software',
+    index: '02',
     slug: 'software-engineering',
     title: 'Software Engineering',
     short: 'Software',
@@ -46,7 +62,7 @@ export const techCapabilities: TechCapability[] = [
   },
   {
     id: 'ai',
-    index: '02',
+    index: '03',
     slug: 'ai-automation',
     title: 'AI & Automation',
     short: 'AI',
@@ -59,7 +75,7 @@ export const techCapabilities: TechCapability[] = [
   },
   {
     id: 'cloud',
-    index: '03',
+    index: '04',
     slug: 'cloud-computing',
     title: 'Cloud Computing',
     short: 'Cloud',
@@ -72,7 +88,7 @@ export const techCapabilities: TechCapability[] = [
   },
   {
     id: 'infrastructure',
-    index: '04',
+    index: '05',
     slug: 'it-infrastructure',
     title: 'IT Infrastructure',
     short: 'Infrastructure',
@@ -85,7 +101,7 @@ export const techCapabilities: TechCapability[] = [
   },
   {
     id: 'security',
-    index: '05',
+    index: '06',
     slug: 'cybersecurity',
     title: 'Cybersecurity',
     short: 'Security',
@@ -98,7 +114,7 @@ export const techCapabilities: TechCapability[] = [
   },
   {
     id: 'network',
-    index: '06',
+    index: '07',
     slug: 'networking',
     title: 'Networking',
     short: 'Networking',
@@ -110,7 +126,7 @@ export const techCapabilities: TechCapability[] = [
   },
   {
     id: 'database',
-    index: '07',
+    index: '08',
     slug: 'database-management',
     title: 'Database Management',
     short: 'Databases',
@@ -123,7 +139,7 @@ export const techCapabilities: TechCapability[] = [
   },
   {
     id: 'enterprise',
-    index: '08',
+    index: '09',
     slug: 'enterprise-software',
     title: 'Enterprise Software',
     short: 'Enterprise',
@@ -136,7 +152,7 @@ export const techCapabilities: TechCapability[] = [
   },
   {
     id: 'hardware',
-    index: '09',
+    index: '10',
     slug: 'hardware-technology-systems',
     title: 'Hardware & Technology Systems',
     short: 'Hardware',
@@ -148,7 +164,7 @@ export const techCapabilities: TechCapability[] = [
   },
   {
     id: 'consulting',
-    index: '10',
+    index: '11',
     slug: 'it-consulting',
     title: 'IT Consulting',
     short: 'Consulting',

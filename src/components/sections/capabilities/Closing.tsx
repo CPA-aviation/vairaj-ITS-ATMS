@@ -15,14 +15,14 @@ const NODES = capabilities.map((c, i) => ({
   x: 75 + i * 150,
   y: VH / 2 + Math.sin(i * 0.95 + 0.4) * 92,
 }));
-// Neighbours + cross-discipline links (software↔AI↔enterprise, cloud↔security↔hardware, consulting↔talent…)
+// Neighbours + cross-discipline links between the capability areas (geometry unchanged)
 const EDGES: [number, number][] = [
   [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7],
   [0, 4], [1, 4], [2, 5], [3, 5], [1, 7], [6, 4], [0, 6],
 ];
 
 /**
- * Closing transition: the eight disciplines drawn as one connected system.
+ * Closing transition: the capability areas drawn as one connected system.
  * Each node is a real button that returns to its category.
  */
 export function Closing() {

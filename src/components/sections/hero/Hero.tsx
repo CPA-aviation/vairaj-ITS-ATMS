@@ -152,8 +152,8 @@ export function Hero() {
 
               <div className={s.foot}>
                 <p className={s.lead} data-hero-lead>
-                  We engineer intelligent software, advanced technology systems and digital solutions that move
-                  businesses forward.
+                  We engineer intelligent transport systems, software, AI and digital infrastructure that move cities,
+                  highways and businesses forward.
                 </p>
                 <div className={s.ctas}>
                   <div data-hero-cta>

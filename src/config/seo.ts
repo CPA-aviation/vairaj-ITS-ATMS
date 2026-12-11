@@ -6,10 +6,12 @@
  * correct titles, descriptions, canonicals and JSON-LD).
  *
  * Framework-free and alias-free on purpose: vite.config.ts imports it.
- * Rules: no invented facts — no address, phone, ratings, reviews,
- * certifications, founding date or social profiles.
+ * Rules: no invented facts. Address, phone, email, founding date and the
+ * LinkedIn profile are read from config/company.ts and published only when
+ * filled in there. Never ratings, reviews or certifications.
  */
 import { site } from './site.ts';
+import { company, contactItems, linkedinUrl } from './company.ts';
 import { techCapabilities } from './pages/techCapabilities.ts';
 import { solutions } from './pages/solutions.ts';
 
@@ -28,9 +30,9 @@ const brand = site.name;
 export const seoPages: SeoPage[] = [
   {
     path: '/',
-    title: `${brand} | Software, AI, Cloud & IT Services`,
+    title: `${brand} | Intelligent Transport Systems & IT`,
     description:
-      'Custom software development, AI and automation, cloud computing, cybersecurity and IT infrastructure, alongside BPO services, recruitment and IT training.',
+      'Intelligent Transport Systems (ITS) and Advanced Traffic Management Systems (ATMS), plus custom software, AI, cloud, cybersecurity and IT infrastructure.',
     label: 'Home',
   },
   {
@@ -42,9 +44,9 @@ export const seoPages: SeoPage[] = [
   },
   {
     path: '/capabilities',
-    title: `Software, AI, Cloud & IT Infrastructure | ${brand}`,
+    title: `Traffic Management, Software & AI | ${brand}`,
     description:
-      'Custom software development, AI and automation, cloud computing, IT infrastructure, cybersecurity, networking, databases, enterprise software and IT consulting.',
+      'Intelligent Transport Systems and traffic management (ITS & ATMS), software development, AI, cloud, IT infrastructure, cybersecurity and IT consulting.',
     label: 'Technology Capabilities',
   },
   {
@@ -56,9 +58,9 @@ export const seoPages: SeoPage[] = [
   },
   {
     path: '/industries',
-    title: `Technology for Finance, Healthcare & More | ${brand}`,
+    title: `Technology for Transport, Finance & More | ${brand}`,
     description:
-      'How software, AI, cloud and IT infrastructure can apply in aviation, banking, healthcare, education, manufacturing, retail, telecoms and government.',
+      'How ITS, software, AI, cloud and IT infrastructure can apply to highways and smart cities, banking, healthcare, education, manufacturing, retail and government.',
     label: 'Industries',
   },
   {
@@ -92,10 +94,42 @@ export const ogImage = { path: '/og/og-default.jpg', width: 1200, height: 630, a
 
 const abs = (siteUrl: string, path: string) => `${siteUrl}${path === '/' ? '/' : path}`;
 
+const has = (v: string) => v.trim().length > 0;
+
+/** Schema.org PostalAddress — only when street, city and country are filled. */
+function postalAddress() {
+  const a = company.ADDRESS;
+  if (!has(a.street) || !has(a.locality) || !(has(a.countryCode) || has(a.country))) return null;
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: a.street,
+    addressLocality: a.locality,
+    ...(has(a.region) ? { addressRegion: a.region } : {}),
+    ...(has(a.postalCode) ? { postalCode: a.postalCode } : {}),
+    addressCountry: has(a.countryCode) ? a.countryCode : a.country,
+  };
+}
+
+/** Optional Organization fields, each only when filled in config/company.ts. */
+function orgFacts() {
+  const email = contactItems().find((c) => c.key === 'email')?.value;
+  const phone = contactItems().find((c) => c.key === 'phone')?.value;
+  const linkedin = linkedinUrl();
+  return {
+    ...(has(company.COMPANY_LEGAL_NAME) ? { legalName: company.COMPANY_LEGAL_NAME } : {}),
+    ...(email ? { email } : {}),
+    ...(phone ? { telephone: phone } : {}),
+    ...(/^\d{4}$/.test(company.FOUNDED_YEAR.trim()) ? { foundingDate: company.FOUNDED_YEAR.trim() } : {}),
+    ...(has(company.GSTIN) ? { taxID: company.GSTIN } : {}),
+    ...(linkedin ? { sameAs: [linkedin] } : {}),
+  };
+}
+
 /**
  * JSON-LD for a page. Returns [] without a site URL (Schema.org URLs must be
  * absolute). Organization / WebSite are published only once the company
- * identity is confirmed in config/site.ts.
+ * identity is confirmed in config/site.ts; LocalBusiness additionally needs a
+ * real postal address in config/company.ts.
  */
 export function jsonLdFor(path: string, siteUrl: string): object[] {
   if (!siteUrl) return [];
@@ -105,10 +139,26 @@ export function jsonLdFor(path: string, siteUrl: string): object[] {
   const out: object[] = [];
 
   if (site.identityConfirmed && path === '/') {
+    const logo = has(company.LOGO_SRC) ? `${siteUrl}${company.LOGO_SRC.trim()}` : `${siteUrl}/favicon.svg`;
+    const address = postalAddress();
     out.push(
-      { '@context': 'https://schema.org', '@type': 'Organization', '@id': orgId, name: site.name, url: `${siteUrl}/`, logo: `${siteUrl}/favicon.svg` },
+      { '@context': 'https://schema.org', '@type': 'Organization', '@id': orgId, name: site.name, url: `${siteUrl}/`, logo, ...orgFacts(), ...(address ? { address } : {}) },
       { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${siteUrl}/#website`, name: site.name, url: `${siteUrl}/`, publisher: { '@id': orgId } },
     );
+    if (address) {
+      const phone = contactItems().find((c) => c.key === 'phone')?.value;
+      out.push({
+        '@context': 'https://schema.org',
+        '@type': 'LocalBusiness',
+        '@id': `${siteUrl}/#localbusiness`,
+        name: site.name,
+        url: `${siteUrl}/`,
+        image: `${siteUrl}${ogImage.path}`,
+        address,
+        ...(phone ? { telephone: phone } : {}),
+        parentOrganization: { '@id': orgId },
+      });
+    }
   }
 
   if (path !== '/') {

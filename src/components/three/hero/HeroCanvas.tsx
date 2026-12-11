@@ -24,7 +24,7 @@ export default function HeroCanvas({ state, tier, active, onReady, onError }: He
     <Canvas
       flat /* no tone mapping: brand colours render exactly */
       dpr={settings.dpr}
-      shadows={settings.shadows ? 'soft' : false}
+      shadows={settings.shadows ? 'percentage' : false}
       frameloop={state.reduced ? 'demand' : active ? 'always' : 'never'}
       gl={{
         antialias: settings.antialias,

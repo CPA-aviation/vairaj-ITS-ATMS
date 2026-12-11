@@ -20,13 +20,13 @@ export type Industry = {
 
 export const industries: Industry[] = [
   {
-    id: 'aviation',
+    id: 'transport',
     index: '01',
-    slug: 'aviation-transportation',
-    name: 'Aviation & Transportation',
-    summary: 'Operations where timing, safety and coordination depend on reliable systems and accurate data.',
-    applications: ['Scheduling and resource-planning systems', 'Fleet, asset and maintenance tracking', 'Passenger and customer-facing digital services', 'Operational dashboards from live data'],
-    fit: { software: 'core', infrastructure: 'core', network: 'core', database: 'core', ai: 'applies', cloud: 'applies', security: 'applies', hardware: 'applies' },
+    slug: 'highways-transport-smart-cities',
+    name: 'Highways, Transport & Smart Cities',
+    summary: 'Road networks, cities and transport operations, where safety and traffic flow depend on reliable field systems and live data.',
+    applications: ['Highway ATMS', 'Smart-city traffic management', 'Toll plazas', 'Metro and transport operations', 'Road-safety analytics'],
+    fit: { its: 'core', software: 'core', infrastructure: 'core', network: 'core', database: 'core', ai: 'applies', cloud: 'applies', security: 'applies', hardware: 'applies' },
   },
   {
     id: 'finance',

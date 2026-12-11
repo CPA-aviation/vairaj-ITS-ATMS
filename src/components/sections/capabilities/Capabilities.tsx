@@ -15,7 +15,7 @@ const SUPPORTING =
 /**
  * Homepage — Services & Technology Capabilities (Phase 04).
  * Intro (bone → graphite, words cross the grid boundary) · sticky index ·
- * eight distinct category compositions · closing connection diagram.
+ * one composition per capability area · closing connection diagram.
  */
 export function Capabilities() {
   const root = useRef<HTMLElement>(null);

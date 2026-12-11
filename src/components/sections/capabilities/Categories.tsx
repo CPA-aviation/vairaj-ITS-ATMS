@@ -8,6 +8,7 @@ import { canUseRichPointer } from '@/lib/motion/capabilities';
 import { media } from '@/design-system/tokens';
 import { CapabilityHead, rollNumbers, ServiceList } from './parts';
 import { ConsultingTimeline, DataPatternCanvas, WorkflowDiagram } from './graphics';
+import { Schematic } from '@/pages/capabilities/Schematic';
 import s from './Categories.module.css';
 
 const SECURITY_VIDEO_URL =
@@ -27,7 +28,6 @@ const IMAGES = {
   code: img('code', [640, 1024, 1600, 2400], 2400, 1030),
   storage: img('storage', [640, 1024, 1600, 2400], 2400, 1350),
   hardware: img('hardware', [480, 800, 1200, 1600], 1600, 2000),
-  lab: img('lab', [640, 1024, 1600, 2400], 2400, 1600),
 };
 
 /** Shared shell: anchor, surface, active-tracking hook. */
@@ -70,7 +70,7 @@ function useCategoryMotion(
       const mm = gsap.matchMedia();
       mm.add(media.motionOK, () => {
         rollNumbers(el, el, { start: 'top 78%' });
-        gsap.fromTo(q('[data-cap-label]'), { autoAlpha: 0, x: -12 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: 'expo.out', scrollTrigger: replayTrigger(el, 'top 78%') });
+        gsap.fromTo(q('[data-cap-label]'), { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.8, ease: 'expo.out', scrollTrigger: replayTrigger(el, 'top 78%') });
         return setup(q, el);
       });
     },
@@ -81,7 +81,46 @@ function useCategoryMotion(
 const atEnter = (trigger: Element, start = 'top 72%') => replayTrigger(trigger, start);
 
 /* ==========================================================================
-   01 SOFTWARE ENGINEERING — large horizontal feature panel
+   01 INTELLIGENT TRANSPORT & TRAFFIC SYSTEMS — text + schematic panel, the
+   full service list below. Uses the Enterprise composition and its
+   "sequence" motion unchanged; the panel is the shared schematic drawing
+   used on the Capabilities page.
+   ========================================================================== */
+function Its({ c }: CatProps) {
+  const ref = useRef<HTMLElement>(null);
+  useCategoryMotion(ref, (q, el) => {
+    gsap.fromTo(q('[data-cap-word]'), { xPercent: -110 }, { xPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.14, scrollTrigger: atEnter(el) });
+    const list = q('[data-services]')[0];
+    gsap.timeline({ scrollTrigger: atEnter(list, 'top 85%') })
+      .fromTo(q('[data-service-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'expo.inOut', stagger: 0.09 })
+      .fromTo(q('[data-service-inner]'), { xPercent: -100 }, { xPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.09 }, 0.15);
+  });
+
+  return (
+    <Shell c={c} surface="bone" className={s.enterprise} innerRef={ref}>
+      <Container className={`${s.entGrid} ${s.itsGrid}`}>
+        <div className={s.entText}>
+          <CapabilityHead c={c} numberClassName={s.entNumber} />
+        </div>
+        <figure className={s.entFigure}>
+          <div className={s.entPanel} data-surface="graphite">
+            <Schematic kind="its" title={c.title} />
+          </div>
+          <figcaption className={s.figcap}>
+            <span className="t-label">Roadside to control room</span>
+            <span className="t-caption">Camera, network, command centre and message sign · schematic</span>
+          </figcaption>
+        </figure>
+        <div className={`${s.entList} ${s.itsList}`} data-services>
+          <ServiceList c={c} className={`${s.entServices} ${s.itsServices}`} />
+        </div>
+      </Container>
+    </Shell>
+  );
+}
+
+/* ==========================================================================
+   02 SOFTWARE ENGINEERING — large horizontal feature panel
    Personality: "compile" — words assemble upward, code panel builds from the
    bottom, services resolve line by line.
    ========================================================================== */
@@ -123,7 +162,7 @@ function Software({ c }: CatProps) {
 }
 
 /* ==========================================================================
-   02 AI & AUTOMATION — split screen with a live data field
+   03 AI & AUTOMATION — split screen with a live data field
    Personality: "decode" — title and services resolve from binary noise.
    ========================================================================== */
 function Ai({ c }: CatProps) {
@@ -209,7 +248,7 @@ function Ai({ c }: CatProps) {
 }
 
 /* ==========================================================================
-   03 CLOUD & INFRASTRUCTURE — full-bleed visual, layered text panel,
+   04 CLOUD & INFRASTRUCTURE — full-bleed visual, layered text panel,
    services on a horizontal track
    Personality: "racking" — the panel slides in sideways, the track runs with
    scroll.
@@ -281,7 +320,7 @@ function Cloud({ c }: CatProps) {
 }
 
 /* ==========================================================================
-   04 CYBERSECURITY & NETWORKING — layered security diagram
+   05 CYBERSECURITY & NETWORKING — layered security diagram
    Personality: "lock-in" — tracking tightens, perimeters converge.
    ========================================================================== */
 function Security({ c }: CatProps) {
@@ -349,8 +388,8 @@ function Security({ c }: CatProps) {
 
   useCategoryMotion(ref, (q, el) => {
     // Tightening (transform only — no reflow): words start wide and lock into place
-    gsap.fromTo(q('[data-cap-word]'), { scaleX: 1.6, autoAlpha: 0, transformOrigin: '0% 50%' }, { scaleX: 1, autoAlpha: 1, duration: 1.6, ease: 'expo.out', stagger: 0.08, scrollTrigger: atEnter(el) });
-    gsap.fromTo(q('[data-cap-desc]'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'expo.out', scrollTrigger: atEnter(el, 'top 60%') });
+    gsap.fromTo(q('[data-cap-word]'), { scaleX: 1.6, opacity: 0, transformOrigin: '0% 50%' }, { scaleX: 1, opacity: 1, duration: 1.6, ease: 'expo.out', stagger: 0.08, scrollTrigger: atEnter(el) });
+    gsap.fromTo(q('[data-cap-desc]'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', scrollTrigger: atEnter(el, 'top 60%') });
     const list = q('[data-services]')[0];
     gsap.fromTo(q('[data-service]'), { clipPath: 'inset(0% 50% 0% 50%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'expo.inOut', stagger: 0.06, scrollTrigger: atEnter(list, 'top 85%') });
   });
@@ -391,7 +430,7 @@ function Security({ c }: CatProps) {
 }
 
 /* ==========================================================================
-   05 ENTERPRISE & DIGITAL SOLUTIONS — asymmetric grid with workflow
+   06 ENTERPRISE & DIGITAL SOLUTIONS — asymmetric grid with workflow
    Personality: "sequence" — words arrive left to right in order.
    ========================================================================== */
 function Enterprise({ c }: CatProps) {
@@ -428,7 +467,7 @@ function Enterprise({ c }: CatProps) {
 }
 
 /* ==========================================================================
-   06 HARDWARE & TECHNOLOGY SYSTEMS — product-shot split with spec rows
+   07 HARDWARE & TECHNOLOGY SYSTEMS — product-shot split with spec rows
    Personality: "product reveal" — the shot turns into place, rows enter from
    the right like a spec sheet.
    ========================================================================== */
@@ -439,7 +478,7 @@ function Hardware({ c }: CatProps) {
     const list = q('[data-services]')[0];
     gsap.timeline({ scrollTrigger: atEnter(list, 'top 85%') })
       .fromTo(q('[data-service-rule]'), { scaleX: 0, transformOrigin: '100% 50%' }, { scaleX: 1, duration: 0.9, ease: 'expo.inOut', stagger: 0.06 })
-      .fromTo(q('[data-service-inner]'), { xPercent: 40, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, 0.2);
+      .fromTo(q('[data-service-inner]'), { xPercent: 40, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, 0.2);
   });
 
   return (
@@ -470,7 +509,7 @@ function Hardware({ c }: CatProps) {
 }
 
 /* ==========================================================================
-   07 IT CONSULTING & BUSINESS SERVICES — full-width plan timeline
+   08 IT CONSULTING & BUSINESS SERVICES — full-width plan timeline
    Personality: "drafting" — words are drawn in from the left edge, bars are
    laid out by scroll.
    ========================================================================== */
@@ -497,84 +536,8 @@ function Consulting({ c }: CatProps) {
   );
 }
 
-/* ==========================================================================
-   08 TALENT, EDUCATION & RESEARCH — layered card over the learning lab
-   Personality: "study" — the card rises over the image; hovering a service
-   moves the view across the lab.
-   ========================================================================== */
-const PAN = [
-  { x: 4, y: 2 },
-  { x: -4, y: 2 },
-  { x: 3, y: -3 },
-  { x: -3, y: -2 },
-  { x: 5, y: -1 },
-  { x: -5, y: 3 },
-];
-
-function Talent({ c }: CatProps) {
-  const ref = useRef<HTMLElement>(null);
-  useCategoryMotion(ref, (q, el) => {
-    gsap.fromTo(q('[data-cap-word]'), { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 1.3, ease: 'expo.out', stagger: 0.07, scrollTrigger: atEnter(el, 'top 60%') });
-    gsap.fromTo(q('[data-talent-card]'), { yPercent: 18 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
-    const list = q('[data-services]')[0];
-    gsap.fromTo(q('[data-service]'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.08, scrollTrigger: atEnter(list, 'top 85%') });
-
-    // Hover a service → pan the lab view (fine pointers)
-    if (!canUseRichPointer()) return;
-    const zoom = el.querySelector<HTMLElement>('[data-talent-figure] [data-figure-zoom]');
-    if (!zoom) return;
-    const toX = gsap.quickTo(zoom, 'xPercent', { duration: 1.2, ease: 'expo.out' });
-    const toY = gsap.quickTo(zoom, 'yPercent', { duration: 1.2, ease: 'expo.out' });
-    const items = q('[data-service]');
-    const handlers = items.map((item, i) => {
-      const on = () => {
-        toX(PAN[i].x);
-        toY(PAN[i].y);
-      };
-      item.addEventListener('pointerenter', on);
-      return () => item.removeEventListener('pointerenter', on);
-    });
-    const list2 = q('[data-services]')[0];
-    const reset = () => {
-      toX(0);
-      toY(0);
-    };
-    list2.addEventListener('pointerleave', reset);
-    return () => {
-      handlers.forEach((h) => h());
-      list2.removeEventListener('pointerleave', reset);
-    };
-  });
-
-  return (
-    <Shell c={c} surface="graphite" className={s.talent} innerRef={ref}>
-      <Container className={s.talGrid}>
-        <div className={s.talFigureWrap} data-talent-figure>
-          <Figure
-            {...IMAGES.lab}
-            className={s.talFigure}
-            alt="Rendered computer lab: rows of desks with screens showing code and charts, one screen highlighted in orange."
-            sizes="(min-width: 1024px) 62vw, 100vw"
-            index="12"
-            title="Learning"
-            caption="Training and research environments · illustrative render"
-            reveal="centre"
-            drift={4}
-            cursorLabel="Learn"
-          />
-        </div>
-        <div className={s.talCard} data-surface="bone" data-talent-card>
-          <CapabilityHead c={c} numberClassName={s.talNumber} />
-          <div data-services>
-            <ServiceList c={c} className={s.talServices} />
-          </div>
-        </div>
-      </Container>
-    </Shell>
-  );
-}
-
 export const categoryComponents: Record<CapabilityId, ComponentType<CatProps>> = {
+  its: Its,
   software: Software,
   ai: Ai,
   cloud: Cloud,
@@ -582,6 +545,5 @@ export const categoryComponents: Record<CapabilityId, ComponentType<CatProps>> =
   enterprise: Enterprise,
   hardware: Hardware,
   consulting: Consulting,
-  talent: Talent,
 };
 

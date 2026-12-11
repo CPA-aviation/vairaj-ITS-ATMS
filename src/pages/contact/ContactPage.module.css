@@ -129,6 +129,37 @@
   color: var(--text-secondary);
 }
 
+/* Contact details: same rhythm and colours as the prompts list */
+.details > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: baseline;
+  color: var(--text-secondary);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.details a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--line-default);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-fast);
+}
+
+.details a:hover,
+.details a:focus-visible {
+  text-decoration-color: var(--color-ignition);
+}
+
+.detailLine {
+  display: block;
+}
+
 .explore a {
   display: flex;
   justify-content: space-between;

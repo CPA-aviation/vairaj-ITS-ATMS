@@ -78,9 +78,9 @@ export function usePageReveals(root: RefObject<HTMLElement | null>) {
           if (!claim(node)) return;
           gsap.fromTo(
             node,
-            { autoAlpha: 0, y: 28 },
+            { opacity: 0, y: 28 },
             {
-              autoAlpha: 1,
+              opacity: 1,
               y: 0,
               duration: 1.1,
               ease: 'expo.out',
@@ -94,9 +94,9 @@ export function usePageReveals(root: RefObject<HTMLElement | null>) {
           if (!claim(node)) return;
           gsap.fromTo(
             node.children,
-            { autoAlpha: 0, y: 22 },
+            { opacity: 0, y: 22 },
             {
-              autoAlpha: 1,
+              opacity: 1,
               y: 0,
               duration: 1,
               ease: 'expo.out',
